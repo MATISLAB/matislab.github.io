@@ -1,0 +1,206 @@
+@import '@fontsource/newsreader/300.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+@import 'katex/dist/katex.min.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-snap-type: none;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--paper);
+  color: var(--ink);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Typography primitives (STIX Two Text display, Switzer/Archivo body, Iosevka data) */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(64px, 16vw, 220px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.t-display em {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.t-section {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 4.5vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.t-mono,
+code,
+pre,
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* Specimen Systems 01 (Crossbar Matrix), 02 (Stochastic Decay), 03 (Physical Review) */
+.sys-1-display {
+  font-family: var(--font-doto);
+  font-variation-settings: 'wght' 650, 'ROND' 40;
+  transition: font-variation-settings 220ms var(--ease-ui);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+.sys-1-display:hover {
+  font-variation-settings: 'wght' 900, 'ROND' 0;
+}
+.sys-1-mono {
+  font-family: var(--font-departure);
+}
+.sys-2-display {
+  font-family: var(--font-redaction);
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+.sys-2-display:hover {
+  font-family: var(--font-redaction-35);
+}
+
+.telemetry {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--mute);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 3px;
+}
+
+/* Hairline structural rules */
+.rule-t {
+  border-top: 1px solid var(--major);
+}
+
+.rule-b {
+  border-bottom: 1px solid var(--major);
+}
+
+.rule-l {
+  border-left: 1px solid var(--major);
+}
+
+.rule-box {
+  border: 1px solid var(--major);
+  background-color: var(--surface);
+}
+
+.btn-hairline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--major);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+}
+
+.btn-hairline:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+/* Shiki dual-theme support */
+.astro-code,
+.astro-code span {
+  background-color: var(--surface) !important;
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (pointer: fine) {
+  .scope-canvas,
+  .pg-canvas {
+    cursor: crosshair;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — MATIS Lab" description="Page not found.">
+  <section class="container not-found">
+    <p class="telemetry">ERR 404 · OPEN CIRCUIT</p>
+    <h1 class="t-section">Route Not Found</h1>
+    <p class="lead">
+      The requested path does not exist on <code>walislab.github.io</code>.
+    </p>
+    <div class="nf-actions">
+      <a href="/" class="btn-hairline">← Return to home</a>
+      <a href="/models" class="btn-hairline">Compact Models</a>
+      <a href="/resources" class="btn-hairline">Guides</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: 6rem;
+  }
+  .lead {
+    color: var(--mute);
+    max-width: 55ch;
+    margin-block: 1rem 2rem;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

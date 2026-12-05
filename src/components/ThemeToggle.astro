@@ -1,0 +1,52 @@
+---
+interface Props {
+  id?: string;
+}
+const { id = 'theme-toggle' } = Astro.props;
+---
+
+<button
+  type="button"
+  class="btn-hairline theme-toggle"
+  id={id}
+  data-theme-toggle
+  aria-label="Toggle color theme"
+>
+  <span data-theme-label>Theme: Auto</span>
+</button>
+
+<script>
+  function getEffectiveTheme(): 'light' | 'dark' {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function updateLabels() {
+    const stored = localStorage.getItem('matis-theme');
+    const eff = getEffectiveTheme();
+    const label = stored ? `${stored.toUpperCase()}` : `AUTO (${eff.toUpperCase()})`;
+    document.querySelectorAll('[data-theme-label]').forEach((el) => {
+      el.textContent = `Theme: ${label}`;
+    });
+  }
+
+  function bindThemeToggles() {
+    updateLabels();
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      if ((btn as HTMLElement).dataset.bound) return;
+      (btn as HTMLElement).dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const current = getEffectiveTheme();
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('matis-theme', next);
+        updateLabels();
+        window.dispatchEvent(new CustomEvent('matis:theme-change', { detail: { theme: next } }));
+      });
+    });
+  }
+
+  bindThemeToggles();
+  document.addEventListener('astro:after-swap', bindThemeToggles);
+</script>

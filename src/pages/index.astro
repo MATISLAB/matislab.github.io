@@ -1,0 +1,1136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Rail from '../components/Rail.astro';
+import Scope from '../components/Scope.astro';
+import bakedFilament from '../home/baked-filament.json';
+
+// Normalize baked DBM points into a single filament centered at y=60 (electrode midpoint) from x=0 to x=600
+const rawPts = bakedFilament.variants[0].points as [number, number][];
+const y0 = rawPts[0][1];
+const y1 = rawPts[rawPts.length - 1][1];
+const x0 = rawPts[0][0];
+const spanX = Math.max(1, rawPts[rawPts.length - 1][0] - x0);
+const centeredPts: [number, number][] = [
+  [0, 60],
+  ...rawPts.map(([x, y]): [number, number] => {
+    const trend = y0 + ((y1 - y0) * (x - x0)) / spanX;
+    return [x, Number((60 + (y - trend) * 1.4).toFixed(1))];
+  }),
+  [600, 60],
+];
+const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
+---
+
+<BaseLayout title="MATIS Lab — IIT Madras">
+  <!-- Act 0: Pure Inline HTML/SVG/CSS Loading Buffer (Zero WebGL at first paint, zero flash) -->
+  <section id="act-0" class="act0-stage" data-act0 aria-label="Electroforming loading buffer">
+    <div class="act0-hud container">
+      <div class="loader-top telemetry">
+        <span>TiN (+V) / HfO₂ / Pt</span>
+        <span data-loader-status>Electroforming dielectric gap</span>
+        <span data-loader-pct class="num">0%</span>
+      </div>
+
+      <div class="act0-gap">
+        <div class="act0-elec act0-elec-left" data-elec-left aria-hidden="true"></div>
+        <svg viewBox={bakedFilament.viewBox} class="act0-filament-svg" data-act0-svg preserveAspectRatio="none" aria-hidden="true">
+          <path d={filamentPath} class="fil-core" data-fil-core vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="act0-elec act0-elec-right" data-elec-right aria-hidden="true"></div>
+      </div>
+
+      <div class="loader-bottom telemetry">
+        <span>Bottom electrode (GND)</span>
+        <span data-loader-voltage class="num">V_FORM +0.00 V · I_CC = 100 µA</span>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      try {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var q = window.location.search;
+        var force = q.indexOf('intro=1') !== -1 || q.indexOf('replay=1') !== -1;
+        var seen = sessionStorage.getItem('matis:intro:v1') === '1';
+        if (reduced || (seen && !force)) {
+          document.documentElement.classList.add('skip-intro');
+        } else {
+          document.documentElement.classList.add('is-forming');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Debug overlay (toggle with 'D' key) -->
+  <div id="matis-debug" class="debug-overlay t-mono" hidden aria-live="polite"></div>
+
+  <!-- WebGL Canvas (warms up in background during Act 0; fades in seamlessly at Act I -> II) -->
+  <canvas class="scene-canvas" data-scene-canvas aria-label="MATIS Lab 3D nanoscale-to-cleanroom visualization"></canvas>
+
+  <!-- Zeiss-style dynamic scale bar -->
+  <div class="scale-hud t-mono" data-scale-bar aria-live="polite">Scale: Electroforming</div>
+
+  <Rail />
+
+  <!-- Act I: Pure Inline HTML/SVG Hero (100svh) -->
+  <section id="act-1" class="hero container">
+    <div class="hero-top telemetry">
+      <span>Department of Electrical Engineering, IIT Madras</span>
+      <a href="#act-5" class="btn-hairline">Skip to directory ↓</a>
+    </div>
+
+    <div class="hero-center">
+      <div class="matis-wordmark-wrap" data-hero-title-slot>
+        <svg
+          viewBox="0 0 640 130"
+          class="matis-write-svg"
+          data-hero-svg
+          role="img"
+          aria-label="MATIS"
+        >
+          <text x="0" y="106" class="matis-stroke-text">MATIS</text>
+          <circle cx="0" cy="70" r="4.5" class="matis-write-head" data-write-head />
+        </svg>
+      </div>
+      <div class="hero-filament-slot">
+        <svg viewBox={bakedFilament.viewBox} class="hero-filament-svg" preserveAspectRatio="none" aria-hidden="true">
+          <path d={filamentPath} class="fil-core" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <p class="hero-fullform" data-hero-fullform>
+        Materials and Advanced Technologies for Integrated Systems
+      </p>
+    </div>
+
+    <div class="hero-baseline rule-t">
+      <span class="telemetry">Conductive filament to cleanroom bay</span>
+      <span class="telemetry">Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- Sticky Scroll Stage (Acts II to IV) -->
+  <div class="scene-zone" data-scene-zone>
+    <!-- Act II: 4 First-Principles .glb Compact Model Devices (360vh) -->
+    <section id="act-2" class="act-sticky act-2">
+      <div class="beat-snaps" aria-hidden="true">
+        <div class="beat-snap"></div>
+        <div class="beat-snap"></div>
+        <div class="beat-snap"></div>
+        <div class="beat-snap"></div>
+      </div>
+      <div class="sticky-frame container">
+        <div class="act-panel">
+          <p class="telemetry" data-act2-tag>Fig. 1. Bipolar switching in a TiN/HfO₂₋ₓ/Pt cell.</p>
+          <h2 class="t-section act2-title sys-2-display" data-act2-title>HfO₂₋ₓ Filamentary RRAM</h2>
+          <div class="ch-tabs" role="group" aria-label="Act II device chapters">
+            <button type="button" class="btn-hairline ch-btn active" data-ch-btn="0">HfO₂₋ₓ RRAM</button>
+            <button type="button" class="btn-hairline ch-btn" data-ch-btn="1">FeFET HZO</button>
+            <button type="button" class="btn-hairline ch-btn" data-ch-btn="2">AOS FET</button>
+            <button type="button" class="btn-hairline ch-btn" data-ch-btn="3">SiO₂₋ₓ Volatile</button>
+          </div>
+          <Scope />
+          <div class="panel-actions">
+            <a href="/models/hfox-rram-ref" class="btn-hairline" data-act2-link>Open compact model →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act III: 8x8 SNN Crossbar (140vh) -->
+    <section id="act-3" class="act-sticky act-3">
+      <div class="beat-snaps" aria-hidden="true">
+        <div class="beat-snap"></div>
+      </div>
+      <div class="sticky-frame container">
+        <div class="act-panel">
+          <p class="telemetry">Fig. 2. 8×8 memristive crossbar array with online STDP weight updates.</p>
+          <h2 class="t-section act2-title sys-1-display">Spiking STDP Array</h2>
+          <p class="act-copy">
+            Online spike-timing-dependent plasticity updates wordline conductances across the array to encode the <strong>M-A-T-I-S</strong> pattern.
+          </p>
+          <div class="snn-rows" role="group" aria-label="Crossbar wordline rows">
+            {[0, 1, 2, 3, 4, 5, 6].map((r) => (
+              <button type="button" class="btn-hairline snn-row-btn sys-1-mono" data-snn-row={r}>
+                R{r}
+              </button>
+            ))}
+          </div>
+          <div class="snn-actions">
+            <button type="button" class="btn-hairline" data-snn-pulse aria-pressed="false">Pulse MATIS pattern</button>
+            <button type="button" class="btn-hairline" data-snn-reset>Reset</button>
+          </div>
+          <canvas class="snn-raster" data-snn-raster width="380" height="56" aria-label="Wordline spike raster"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act IV: 3-Tool Cleanroom Bay (320vh, HUD on right, 3D equipment on left) -->
+    <section id="act-4" class="act-sticky act-4">
+      <div class="beat-snaps" aria-hidden="true">
+        <div class="beat-snap"></div>
+        <div class="beat-snap"></div>
+        <div class="beat-snap"></div>
+      </div>
+      <div class="sticky-frame container">
+        <div class="act-panel act-panel-right">
+          <p class="telemetry" data-act4-tag>Fig. 3. Electrical characterization on patterned 200 mm wafers.</p>
+          <h2 class="t-section act2-title sys-1-display" data-act4-title>Cascade MicroChamber 4-Probe Station</h2>
+          <p class="act-copy" data-act4-desc>
+            Quasi-static I–V and pulsed neuromorphic characterization on patterned 200 mm wafers.
+          </p>
+          <div class="panel-actions act4-nav">
+            <button type="button" class="btn-hairline" data-act4-step="-1" aria-label="Previous tool">←</button>
+            <a href="/equipment" class="btn-hairline">Explore equipment →</a>
+            <button type="button" class="btn-hairline" data-act4-step="1" aria-label="Next tool">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Act V: Static Student Resource Hub Directory -->
+  <section id="act-5" class="directory container rule-t">
+    <p class="telemetry">Lab directory</p>
+    <h2 class="t-section">Models, guides, and facilities</h2>
+
+    <div class="dir-grid">
+      <a href="/models" class="dir-card rule-box">
+        <h3>Compact models</h3>
+        <p>Verilog-A models for HfO₂₋ₓ RRAM, HZO FeFET, and AOS FETs fitted for ngspice/OSDI and Keysight ADS.</p>
+      </a>
+      <a href="/resources" class="dir-card rule-box">
+        <h3>Simulation guides</h3>
+        <p>OpenVAF/OSDI compilation steps and Keysight ADS transient setup for lab members.</p>
+      </a>
+      <a href="/research" class="dir-card rule-box">
+        <h3>Research</h3>
+        <p>Materials &amp; devices, neuromorphic circuits, and multi-scale TCAD-to-circuit modeling.</p>
+      </a>
+      <a href="/publications" class="dir-card rule-box">
+        <h3>Publications</h3>
+        <p>Journal papers, conference proceedings, and BibTeX records from the group.</p>
+      </a>
+      <a href="/equipment" class="dir-card rule-box">
+        <h3>Equipment &amp; cleanroom</h3>
+        <p>Cascade 4-Probe Station, Moorfield nanoPVD-S10A sputterer, and MiniLab 060 e-beam evaporator.</p>
+      </a>
+      <a
+        href="https://github.com/walislab/fab-recipes"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="dir-card rule-box"
+      >
+        <h3>Fab recipes (members) ↗</h3>
+        <p>Cleanroom process travelers, deposition recipes, and mask layouts (org access required).</p>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { detectInitialTier } from '../home/tiers';
+  import { readThemeTokens } from '../home/tokens';
+  import type { CrossbarSNN } from '../home/snn';
+
+  interface LoadedDevice {
+    id: string;
+    family: string;
+    name: string;
+    stack: string[];
+    data_kind?: string;
+    source: string;
+  }
+
+  let controller: { snn: CrossbarSNN; dispose: () => void } | null = null;
+  let loadedDevices: LoadedDevice[] = [];
+
+  const ACT4_TOOLS = [
+    {
+      tag: 'Fig. 3a. Electrical characterization on patterned 200 mm wafers.',
+      title: 'Cascade MicroChamber 4-Probe Station',
+      desc: 'Quasi-static I–V and pulsed neuromorphic characterization on patterned 200 mm wafers.',
+    },
+    {
+      tag: 'Fig. 3b. RF/DC magnetron sputtering chamber.',
+      title: 'Moorfield nanoPVD-S10A Sputterer',
+      desc: 'RF/DC magnetron sputtering of metal electrodes and high-κ / oxide switching layers.',
+    },
+    {
+      tag: 'Fig. 3c. Electron-beam metal and oxide evaporation.',
+      title: 'Moorfield MiniLab 060 E-Beam Evaporator',
+      desc: 'High-purity electron-beam evaporation for contact pads, active Ag/Cu electrodes, and gates.',
+    },
+  ];
+
+  async function loadAllDevices(): Promise<LoadedDevice[]> {
+    try {
+      const [res, physRes] = await Promise.all([
+        fetch('/data/devices.json'),
+        fetch('/data/act2_physics.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      if (!res.ok) return [];
+      const idx = await res.json();
+      if (!Array.isArray(idx.devices)) return [];
+      const results = await Promise.all(
+        idx.devices.map(async (id: string) => {
+          const dRes = await fetch(`/data/${id}.json`);
+          if (!dRes.ok) return null;
+          const dev = await dRes.json();
+          if (physRes) {
+            if (id === 'hfox-rram' && physRes.hfox_rram?.iv) {
+              dev.cycles = [{ V: physRes.hfox_rram.iv.v, I: physRes.hfox_rram.iv.i, state: physRes.hfox_rram.iv.gap_nm }];
+              dev.state_label = 'Gap (nm)';
+              dev.units = { V: 'V', I: 'A' };
+            } else if (id === 'fecap-hzo' && physRes.fefet_hzo?.iv) {
+              dev.cycles = [{ V: physRes.fefet_hzo.iv.vg, I: physRes.fefet_hzo.iv.Id, state: physRes.fefet_hzo.iv.P_uCcm2 }];
+              dev.state_label = 'P (µC/cm²)';
+              dev.units = { V: 'V', I: 'A' };
+            } else if (id === 'aos-2d-fet' && physRes.aos_tft?.transfer) {
+              dev.cycles = [{ V: physRes.aos_tft.transfer.vg, I: physRes.aos_tft.transfer.Id, state: physRes.aos_tft.transfer.sheet_cm2 }];
+              dev.state_label = 'n_s (cm⁻²)';
+              dev.units = { V: 'V', I: 'A' };
+            } else if (id === 'agsiox-diffusive' && physRes.siox_diffusive?.iv) {
+              dev.cycles = [{ V: physRes.siox_diffusive.iv.v, I: physRes.siox_diffusive.iv.i, state: physRes.siox_diffusive.iv.fill }];
+              dev.state_label = 'Ag fill';
+              dev.units = { V: 'V', I: 'A' };
+            }
+          }
+          return dev;
+        })
+      );
+      return results.filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
+  function setActiveChapter(index: number) {
+    const dev = loadedDevices[index];
+    if (!dev) return;
+    window.dispatchEvent(new CustomEvent('matis:device-active', { detail: { device: dev } }));
+
+    const tagEl = document.querySelector('[data-act2-tag]');
+    const titleEl = document.querySelector('[data-act2-title]');
+    const linkEl = document.querySelector('[data-act2-link]') as HTMLAnchorElement | null;
+    if (tagEl) tagEl.textContent = `Fig. 1${String.fromCharCode(97 + index)}. ${dev.stack.join(' / ')} (${dev.family}).`;
+    if (titleEl) titleEl.textContent = dev.name;
+    if (linkEl) linkEl.href = dev.id === 'hfox-rram' ? '/models/hfox-rram-ref' : '/models';
+
+    document.querySelectorAll('[data-ch-btn]').forEach((b) => {
+      b.classList.toggle('active', Number((b as HTMLElement).dataset.chBtn) === index);
+    });
+  }
+
+  async function bootHome() {
+    const act0 = document.querySelector('[data-act0]') as HTMLElement | null;
+    const pctEl = document.querySelector('[data-loader-pct]') as HTMLElement | null;
+    const statusEl = document.querySelector('[data-loader-status]') as HTMLElement | null;
+    const voltageEl = document.querySelector('[data-loader-voltage]') as HTMLElement | null;
+    const act0Svg = document.querySelector('[data-act0-svg]') as SVGSVGElement | null;
+    const heroSvg = document.querySelector('[data-hero-svg]') as SVGSVGElement | null;
+    const heroFullform = document.querySelector('[data-hero-fullform]') as HTMLElement | null;
+
+    function playFullformReveal() {
+      if (!heroFullform || heroFullform.dataset.played === '1') return;
+      heroFullform.dataset.played = '1';
+      const target = 'Materials and Advanced Technologies for Integrated Systems';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        heroFullform.textContent = target;
+        heroFullform.classList.add('is-revealed');
+        return;
+      }
+      const words = target.split(' ');
+      heroFullform.innerHTML = words
+        .map((w, i) => `<span class="ff-word" style="--wi:${i}">${w}</span>`)
+        .join(' ');
+      requestAnimationFrame(() => {
+        heroFullform.classList.add('is-revealed');
+      });
+    }
+    const sceneZone = document.querySelector('[data-scene-zone]') as HTMLElement | null;
+    const sceneCanvas = document.querySelector('[data-scene-canvas]') as HTMLCanvasElement | null;
+
+    const tier = detectInitialTier();
+    loadAllDevices().then((devs) => {
+      loadedDevices = devs;
+      if (loadedDevices.length > 0) setActiveChapter(0);
+    });
+
+    const skipIntro = document.documentElement.classList.contains('skip-intro');
+    let assetFrac = 0;
+
+    // Start Three.js / 2D fallback in background while Act 0 SVG runs
+    const scenePromise = (
+      (tier === 'T3' || tier === 'T2') && sceneZone && sceneCanvas
+        ? import('../home/scene/foundation').then(({ mountSceneFoundation }) =>
+            mountSceneFoundation({
+              canvas: sceneCanvas,
+              initialTier: tier,
+              onAssetMilestone: (f) => {
+                assetFrac = f;
+              },
+            }).then((ctrl) => {
+              controller = ctrl;
+            })
+          )
+        : tier === 'T1' && sceneZone && sceneCanvas
+          ? import('../home/fallback2d/engine').then(({ mountFallback2D }) => {
+              controller = mountFallback2D(sceneCanvas, sceneZone);
+              assetFrac = 1;
+            })
+          : Promise.resolve().then(() => {
+              assetFrac = 1;
+            })
+    ).catch(() => {
+      assetFrac = 1;
+    });
+
+    if (skipIntro) {
+      if (act0) act0.hidden = true;
+      document.documentElement.classList.remove('is-forming');
+      if (heroSvg) heroSvg.classList.add('is-writing');
+      playFullformReveal();
+    } else if (act0 && pctEl && statusEl && voltageEl && act0Svg) {
+      const start = performance.now();
+      let lastFrame = start;
+      let smoothProg = 0;
+      let ready = false;
+      Promise.race([
+        Promise.allSettled([document.fonts?.ready ?? Promise.resolve(), scenePromise]),
+        new Promise((res) => setTimeout(res, 2500)),
+      ]).finally(() => {
+        ready = true;
+      });
+
+      const tickAct0 = (now: number) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+        const elapsed = now - start;
+        const rawT = Math.min(1, elapsed / 1450);
+        const easedT = rawT * rawT * (3 - 2 * rawT);
+        const cap = ready ? 1 : Math.max(0.45, Math.min(0.92, assetFrac * 0.92));
+        const targetProg = Math.min(1, easedT * cap);
+        smoothProg += (targetProg - smoothProg) * (1 - Math.exp(-dt * 9.5));
+
+        const displayProg = rawT >= 1 && ready && smoothProg > 0.985 ? 1 : smoothProg;
+        pctEl.textContent = `${Math.floor(displayProg * 100)}%`;
+        voltageEl.textContent = `V_FORM +${(displayProg * 2.4).toFixed(2)} V · I_CC = 100 µA`;
+        act0Svg.style.clipPath = `inset(0 ${(1 - displayProg) * 100}% 0 0)`;
+
+        if (rawT >= 1 && ready && displayProg >= 1) {
+          statusEl.textContent = 'Filament bridged';
+          pctEl.textContent = '100%';
+          act0.classList.add('is-bridged');
+          try {
+            sessionStorage.setItem('matis:intro:v1', '1');
+          } catch {}
+          setTimeout(() => {
+            document.documentElement.classList.remove('is-forming');
+            act0.classList.add('is-lifted');
+            if (heroSvg) heroSvg.classList.add('is-writing');
+            playFullformReveal();
+            setTimeout(() => {
+              act0.hidden = true;
+            }, 340);
+          }, 360);
+          return;
+        }
+        requestAnimationFrame(tickAct0);
+      };
+      requestAnimationFrame(tickAct0);
+    }
+
+    // Replay intro reset
+    document.querySelectorAll('[data-replay-intro]').forEach((el) => {
+      el.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem('matis:intro:v1');
+        } catch {}
+      });
+    });
+
+    window.addEventListener('matis:chapter-change', ((e: CustomEvent<{ index: number }>) => {
+      setActiveChapter(e.detail.index);
+    }) as EventListener);
+
+    let currentAct4Tool = 0;
+    window.addEventListener('matis:act4-tool', ((e: CustomEvent<{ index: number }>) => {
+      currentAct4Tool = e.detail.index;
+      const tool = ACT4_TOOLS[e.detail.index];
+      if (!tool) return;
+      const tEl = document.querySelector('[data-act4-tag]');
+      const hEl = document.querySelector('[data-act4-title]');
+      const dEl = document.querySelector('[data-act4-desc]');
+      if (tEl) tEl.textContent = tool.tag;
+      if (hEl) hEl.textContent = tool.title;
+      if (dEl) dEl.textContent = tool.desc;
+    }) as EventListener);
+
+    function goAct4Tool(nextIdx: number) {
+      const clamped = Math.max(0, Math.min(2, nextIdx));
+      const act4 = document.getElementById('act-4');
+      if (act4) {
+        const top = act4.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(1, act4.offsetHeight - window.innerHeight);
+        const targetY = top + ((clamped + 0.35) / 3) * scrollable;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    }
+
+    document.querySelectorAll('[data-act4-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number((btn as HTMLElement).dataset.act4Step);
+        goAct4Tool(currentAct4Tool + delta);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const act4 = document.getElementById('act-4');
+      if (!act4) return;
+      const r = act4.getBoundingClientRect();
+      if (r.top <= window.innerHeight * 0.5 && r.bottom >= window.innerHeight * 0.5) {
+        goAct4Tool(currentAct4Tool + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+
+    document.querySelectorAll('[data-ch-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number((btn as HTMLElement).dataset.chBtn);
+        setActiveChapter(idx);
+        const act2 = document.getElementById('act-2');
+        if (act2) {
+          const top = act2.getBoundingClientRect().top + window.scrollY;
+          const scrollable = Math.max(1, act2.offsetHeight - window.innerHeight);
+          const targetY = top + ((idx + 0.35) / 4) * scrollable;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-snn-row]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controller?.snn.injectRowBurst(Number((btn as HTMLElement).dataset.snnRow));
+      });
+    });
+    const snnPulseBtn = document.querySelector('[data-snn-pulse]') as HTMLButtonElement | null;
+    snnPulseBtn?.addEventListener('click', () => {
+      if (!controller) return;
+      controller.snn.pulsePattern();
+      const active = controller.snn.weightedMode;
+      snnPulseBtn.setAttribute('aria-pressed', String(active));
+      snnPulseBtn.textContent = active ? 'MATIS pattern: On' : 'Pulse MATIS pattern';
+    });
+    document.querySelector('[data-snn-reset]')?.addEventListener('click', () => {
+      if (!controller) return;
+      controller.snn.resetWeights();
+      if (snnPulseBtn) {
+        snnPulseBtn.setAttribute('aria-pressed', 'false');
+        snnPulseBtn.textContent = 'Pulse MATIS pattern';
+      }
+    });
+
+    const rasterCanvas = document.querySelector('[data-snn-raster]') as HTMLCanvasElement | null;
+    const rCtx = rasterCanvas?.getContext('2d');
+    const spikeGlow = new Float32Array(21 * 7);
+    window.addEventListener('matis:snn-tick', ((e: CustomEvent<{ snn: CrossbarSNN }>) => {
+      if (!rCtx || !rasterCanvas) return;
+      const snn = e.detail.snn;
+      const t = readThemeTokens();
+      const w = rasterCanvas.width;
+      const h = rasterCanvas.height;
+      rCtx.fillStyle = t.surface;
+      rCtx.fillRect(0, 0, w, h);
+
+      // Random sparse spike phosphor trails by default; smooth M-A-T-I-S convergence when pulsed
+      const cols = 21;
+      const rows = 7;
+      const cw = w / cols;
+      const ch = h / rows;
+      for (let r = 0; r < rows; r++) {
+        const rowSpike = snn.rowSpikes[r] === 1;
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          if (snn.weightedMode) {
+            const target = snn.weights[idx] ?? 0;
+            spikeGlow[idx] += (target - spikeGlow[idx]) * 0.25;
+          } else {
+            spikeGlow[idx] *= 0.84;
+            if (rowSpike && Math.random() < 0.22) {
+              spikeGlow[idx] = 1.0;
+            }
+          }
+          const v = spikeGlow[idx];
+          rCtx.strokeStyle = t.minor;
+          rCtx.globalAlpha = 0.6;
+          rCtx.strokeRect(c * cw + 0.5, r * ch + 0.5, cw - 1, ch - 1);
+
+          if (v > 0.04) {
+            rCtx.fillStyle = t.acc;
+            rCtx.globalAlpha = Math.min(1, 0.08 + v * 0.92);
+            rCtx.fillRect(c * cw + 1.5, r * ch + 1.5, Math.max(2, cw - 3), Math.max(2, ch - 3));
+          }
+        }
+      }
+      rCtx.globalAlpha = 1;
+    }) as EventListener);
+
+    const debugEl = document.getElementById('matis-debug');
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'd' || e.key === 'D') {
+        if (document.activeElement?.tagName === 'INPUT') return;
+        if (debugEl) {
+          debugEl.hidden = !debugEl.hidden;
+          if (!debugEl.hidden && !debugEl.textContent) {
+            debugEl.textContent = `TIER ${tier}`;
+          }
+        }
+      }
+    });
+
+    // Stepped 1-box-per-scroll-gesture navigation across Acts I -> V
+    function getScrollStops(): number[] {
+      const stops: number[] = [0];
+      const act2 = document.getElementById('act-2');
+      const act3 = document.getElementById('act-3');
+      const act4 = document.getElementById('act-4');
+      const act5 = document.getElementById('act-5');
+      const vh = window.innerHeight;
+      if (act2) {
+        const top = act2.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(1, act2.offsetHeight - vh);
+        for (let i = 0; i < 4; i++) stops.push(Math.round(top + ((i + 0.32) / 4) * scrollable));
+      }
+      if (act3) {
+        const top = act3.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(1, act3.offsetHeight - vh);
+        stops.push(Math.round(top + 0.35 * scrollable));
+      }
+      if (act4) {
+        const top = act4.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(1, act4.offsetHeight - vh);
+        for (let i = 0; i < 3; i++) stops.push(Math.round(top + ((i + 0.32) / 3) * scrollable));
+      }
+      if (act5) {
+        stops.push(Math.round(act5.getBoundingClientRect().top + window.scrollY));
+      }
+      return stops;
+    }
+
+    let scrollLockUntil = 0;
+    function stepScroll(dir: 1 | -1): boolean {
+      const now = performance.now();
+      const stops = getScrollStops();
+      if (stops.length === 0) return false;
+      const lastStop = stops[stops.length - 1];
+      const y = window.scrollY;
+      // Allow free scrolling inside Act V directory & footer
+      if (y > lastStop + 24 && dir > 0) return false;
+      if (y > lastStop + 24 && dir < 0) {
+        if (now < scrollLockUntil) return true;
+        scrollLockUntil = now + 750;
+        window.scrollTo({ top: lastStop, behavior: 'smooth' });
+        return true;
+      }
+
+      if (now < scrollLockUntil) return true;
+      let nearest = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < stops.length; i++) {
+        const d = Math.abs(y - stops[i]);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = i;
+        }
+      }
+      const targetIdx = Math.max(0, Math.min(stops.length - 1, nearest + dir));
+      if (targetIdx === nearest && dir > 0 && nearest === stops.length - 1) return false;
+      scrollLockUntil = now + 750;
+      window.scrollTo({ top: stops[targetIdx], behavior: 'smooth' });
+      return true;
+    }
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        const dlg = document.getElementById('command-palette') as HTMLDialogElement | null;
+        if (dlg?.open) return;
+        if (document.documentElement.classList.contains('is-forming')) {
+          e.preventDefault();
+          return;
+        }
+        if (Math.abs(e.deltaY) < 4) return;
+        const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+        if (stepScroll(dir)) e.preventDefault();
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (stepScroll(1)) e.preventDefault();
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        if (stepScroll(-1)) e.preventDefault();
+      }
+    });
+
+    let touchStartY = 0;
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartY = e.touches[0]?.clientY ?? 0;
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        const dlg = document.getElementById('command-palette') as HTMLDialogElement | null;
+        if (dlg?.open) return;
+        const stops = getScrollStops();
+        const lastStop = stops[stops.length - 1] ?? 0;
+        if (window.scrollY < lastStop - 10) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+    window.addEventListener(
+      'touchend',
+      (e) => {
+        const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+        const dy = touchStartY - endY;
+        if (Math.abs(dy) > 30) stepScroll(dy > 0 ? 1 : -1);
+      },
+      { passive: true }
+    );
+  }
+
+  bootHome();
+  window.addEventListener('pagehide', () => {
+    controller?.dispose();
+    controller = null;
+  });
+</script>
+
+<style>
+  :global(html.is-forming body) {
+    overflow: hidden;
+  }
+  :global(html.is-forming) .hero,
+  :global(html.is-forming) .scene-zone,
+  :global(html.is-forming) .directory,
+  :global(html.is-forming) .scale-hud {
+    visibility: hidden;
+  }
+
+  .act0-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: var(--paper);
+    display: grid;
+    place-items: center;
+    transition: opacity 420ms var(--ease-ui);
+  }
+  .act0-stage[hidden] {
+    display: none;
+  }
+  .act0-stage.is-lifted {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .act0-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 560px;
+    justify-content: center;
+  }
+  .loader-top,
+  .loader-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .act0-gap {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 76px;
+    border-top: 1px solid var(--major);
+    border-bottom: 1px solid var(--major);
+    position: relative;
+    overflow: hidden;
+  }
+  .act0-elec {
+    width: 4px;
+    height: 52px;
+    background: var(--ink);
+    flex-shrink: 0;
+    opacity: 0.75;
+    transition: transform 420ms var(--ease-ui), opacity 380ms var(--ease-ui);
+  }
+  .act0-stage.is-bridged .act0-elec-left {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  .act0-stage.is-bridged .act0-elec-right {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  .act0-filament-svg {
+    flex: 1;
+    height: 68px;
+    clip-path: inset(0 100% 0 0);
+  }
+  .fil-core {
+    fill: none;
+    stroke: var(--acc);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-width 240ms var(--ease-ui), filter 240ms var(--ease-ui);
+  }
+  .act0-stage.is-bridged .fil-core {
+    stroke: var(--acc);
+    stroke-width: 2.8;
+  }
+
+  .debug-overlay {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 90;
+    padding: 0.35rem 0.6rem;
+    background: var(--surface);
+    border: 1px solid var(--acc);
+    font-size: 11px;
+  }
+
+  .scale-hud {
+    position: fixed;
+    left: 1rem;
+    bottom: 2.2rem;
+    z-index: 25;
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  .scene-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+  }
+
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 1.5rem 2rem;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .hero-center {
+    padding-block: 1.5rem;
+  }
+  .matis-wordmark-wrap {
+    max-width: 680px;
+  }
+  .matis-write-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .matis-stroke-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 112px;
+    letter-spacing: -0.02em;
+    fill: transparent;
+    stroke: var(--ink);
+    stroke-width: 1.4px;
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    transition: stroke-dashoffset 1300ms var(--ease-ui), fill 600ms var(--ease-ui) 750ms;
+  }
+  .matis-write-svg.is-writing .matis-stroke-text {
+    stroke-dashoffset: 0;
+    fill: var(--ink);
+  }
+  .matis-write-head {
+    fill: var(--acc);
+    opacity: 0;
+  }
+  .matis-write-svg.is-writing .matis-write-head {
+    animation: writeHeadSweep 1250ms var(--ease-ui) forwards;
+  }
+  @keyframes writeHeadSweep {
+    0% { opacity: 1; transform: translateX(0); }
+    85% { opacity: 1; transform: translateX(390px); }
+    100% { opacity: 0; transform: translateX(410px); }
+  }
+
+  .hero-filament-slot {
+    max-width: 680px;
+    height: 64px;
+    margin-block: 0.25rem 0.5rem;
+  }
+  .hero-filament-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .hero-fullform {
+    max-width: 58ch;
+    min-height: 1.6em;
+    color: var(--mute);
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .hero-fullform :global(.ff-word) {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 520ms var(--ease-ui) calc(380ms + var(--wi, 0) * 55ms),
+      transform 520ms var(--ease-ui) calc(380ms + var(--wi, 0) * 55ms);
+  }
+  .hero-fullform.is-revealed :global(.ff-word) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .hero-baseline {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .scene-zone {
+    position: relative;
+    z-index: 2;
+  }
+  .act-sticky {
+    position: relative;
+    z-index: 2;
+  }
+  .beat-snaps {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .beat-snap {
+    flex: 1;
+    scroll-snap-align: start;
+  }
+  .act-2 { min-height: 360vh; }
+  .act-3 { min-height: 140vh; }
+  .act-4 { min-height: 320vh; }
+
+  .sticky-frame {
+    position: sticky;
+    top: 4.5rem;
+    padding-block: 2rem;
+  }
+  .act-panel {
+    max-width: 370px;
+    padding: 0.5rem 0 0.5rem 1rem;
+    border-left: 2px solid var(--acc);
+    transition: opacity 220ms var(--ease-ui);
+  }
+  .act-panel-right {
+    margin-left: auto;
+    border-left: none;
+    border-right: 2px solid var(--acc);
+    padding: 0.5rem 1rem 0.5rem 0;
+  }
+  @media (min-width: 1024px) {
+    .sticky-frame {
+      max-width: 1440px;
+      padding-inline: 1.5rem;
+    }
+  }
+  .act2-title {
+    font-size: clamp(24px, 3.2vw, 36px);
+    margin-bottom: 0.75rem;
+  }
+  .act-copy {
+    color: var(--mute);
+    margin: 0.5rem 0 1rem 0;
+  }
+  .panel-actions {
+    margin-top: 1rem;
+  }
+  .act4-nav {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ch-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .ch-btn.active {
+    border-color: var(--acc);
+    color: var(--acc);
+  }
+  .snn-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+  }
+  .snn-row-btn {
+    padding: 0.35rem 0.55rem;
+  }
+  .snn-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .snn-raster {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--major);
+  }
+
+  .directory {
+    position: relative;
+    z-index: 88;
+    padding-block: 4rem 2rem;
+    background: var(--paper);
+  }
+  .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .dir-card {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: border-color var(--dur-fast) var(--ease-ui);
+  }
+  .dir-card:hover {
+    border-color: var(--acc);
+  }
+  .dir-card h3 {
+    margin: 0;
+    font-weight: 400;
+  }
+  .dir-card p {
+    margin: 0;
+    color: var(--mute);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 1120px), (max-height: 780px) {
+    .sticky-frame {
+      top: 3.6rem;
+      padding-block: 0.75rem;
+    }
+    .act-panel {
+      max-width: min(370px, 40vw);
+      padding: 0.35rem 0 0.35rem 0.85rem;
+    }
+    .act-panel-right {
+      padding: 0.35rem 0.85rem 0.35rem 0;
+    }
+    .act2-title {
+      font-size: clamp(20px, 2.6vw, 28px);
+      margin-bottom: 0.45rem;
+    }
+    .ch-tabs {
+      gap: 0.3rem;
+      margin-bottom: 0.45rem;
+    }
+    .panel-actions {
+      margin-top: 0.55rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .scale-hud {
+      display: none;
+    }
+    .loader-top,
+    .loader-bottom {
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .hero-filament-slot {
+      height: 44px;
+    }
+    .sticky-frame {
+      top: 3.25rem;
+      height: calc(100svh - 3.25rem);
+      display: flex;
+      align-items: flex-end;
+      padding-block: 0.4rem;
+    }
+    .act-panel,
+    .act-panel-right {
+      max-width: 100%;
+      width: 100%;
+      margin-left: 0;
+      background: var(--paper);
+      border-left: none;
+      border-right: none;
+      border-top: 2px solid var(--acc);
+      padding: 0.45rem 0.75rem;
+    }
+    .act2-title {
+      font-size: clamp(16px, 4.4vw, 20px);
+      margin-bottom: 0.25rem;
+    }
+    .act-copy {
+      font-size: 0.82rem;
+      margin: 0.15rem 0 0.35rem 0;
+    }
+    .ch-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.25rem;
+      margin-bottom: 0.25rem;
+    }
+    .ch-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .panel-actions {
+      margin-top: 0.35rem;
+    }
+    .act-panel :global(.btn-hairline) {
+      padding: 0.24rem 0.48rem;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+  }
+</style>

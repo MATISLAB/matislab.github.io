@@ -1,0 +1,69 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<footer class="site-footer rule-t">
+  <div class="container footer-inner">
+    <div class="footer-meta">
+      <p class="telemetry">
+        MATIS Laboratory · Dept. of Electrical Engineering · IIT Madras
+      </p>
+      <p class="footer-license">
+        Compact model code licensed under MIT. Device datasets are documented per model.
+      </p>
+    </div>
+
+    <div class="footer-controls">
+      <a
+        href="https://github.com/walislab"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-hairline"
+      >
+        GitHub Org ↗
+      </a>
+      <ThemeToggle id="footer-theme-toggle" />
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-replay-intro]').forEach((el) => {
+    el.addEventListener('click', () => {
+      sessionStorage.removeItem('matis-intro-seen');
+    });
+  });
+</script>
+
+<style>
+  .site-footer {
+    background-color: var(--paper);
+    padding-block: 2.5rem calc(2.5rem + env(safe-area-inset-bottom));
+    margin-top: 4rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .footer-meta p {
+    margin: 0 0 0.4rem 0;
+  }
+
+  .footer-license {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  .footer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>

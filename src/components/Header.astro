@@ -1,0 +1,127 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  minimal?: boolean;
+}
+const { minimal = false } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<header class="site-header rule-b">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="MATIS Lab home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>MATIS Lab</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/models" class:list={['nav-link', { active: pathname.startsWith('/models') }]}>Compact models</a>
+      <a href="/resources" class:list={['nav-link', { active: pathname.startsWith('/resources') }]}>Simulation guides</a>
+      <a href="/research" class:list={['nav-link', { active: pathname.startsWith('/research') }]}>Research</a>
+      <a href="/publications" class:list={['nav-link', { active: pathname.startsWith('/publications') }]}>Publications</a>
+      <a href="/equipment" class:list={['nav-link', { active: pathname.startsWith('/equipment') }]}>Equipment</a>
+      <a
+        href="https://github.com/walislab/fab-recipes"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nav-link"
+      >
+        Fab recipes
+      </a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-hairline"
+        data-palette-open
+        aria-label="Open search palette"
+      >
+        <span>Search</span>
+        <kbd class="kbd-hint">⌘K</kbd>
+      </button>
+      {!minimal && <ThemeToggle id="header-theme-toggle" />}
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--paper);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--acc);
+    display: inline-block;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--mute);
+    transition: color var(--dur-fast) var(--ease-ui);
+    padding-block: 0.2rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--ink);
+    border-bottom-color: var(--acc);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--mute);
+  }
+
+  @media (max-width: 720px) {
+    .site-nav {
+      display: none;
+    }
+    .kbd-hint {
+      display: none;
+    }
+  }
+</style>

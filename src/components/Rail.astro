@@ -1,0 +1,86 @@
+---
+const acts = [
+  { id: 'act-1', label: 'Overview' },
+  { id: 'act-2', label: 'Devices' },
+  { id: 'act-3', label: 'Crossbar' },
+  { id: 'act-4', label: 'Cleanroom' },
+  { id: 'act-5', label: 'Directory' },
+];
+---
+
+<nav class="chapter-rail" aria-label="Home sections">
+  {acts.map((act) => (
+    <a href={`#${act.id}`} class="rail-tick telemetry" data-rail-target={act.id}>
+      <span class="tick-mark" aria-hidden="true"></span>
+      <span>{act.label}</span>
+    </a>
+  ))}
+</nav>
+
+<script>
+  const ticks = Array.from(document.querySelectorAll('[data-rail-target]')) as HTMLAnchorElement[];
+  const sections = ticks
+    .map((t) => document.getElementById(t.dataset.railTarget || ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (sections.length > 0) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            ticks.forEach((t) => t.classList.toggle('active', t.dataset.railTarget === id));
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0.01 }
+    );
+    sections.forEach((s) => obs.observe(s));
+  }
+</script>
+
+<style>
+  .chapter-rail {
+    position: fixed;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    align-items: flex-end;
+  }
+
+  .rail-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--mute);
+    transition: color var(--dur-fast) var(--ease-ui);
+  }
+
+  .tick-mark {
+    width: 10px;
+    height: 1px;
+    background: var(--major);
+    transition: width var(--dur-fast) var(--ease-ui), background-color var(--dur-fast) var(--ease-ui);
+  }
+
+  .rail-tick:hover,
+  .rail-tick.active {
+    color: var(--acc);
+  }
+
+  .rail-tick:hover .tick-mark,
+  .rail-tick.active .tick-mark {
+    width: 20px;
+    background: var(--acc);
+  }
+
+  @media (max-width: 960px) {
+    .chapter-rail {
+      display: none;
+    }
+  }
+</style>

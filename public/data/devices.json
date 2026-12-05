@@ -1,0 +1,8 @@
+{
+  "devices": [
+    "hfox-rram",
+    "fecap-hzo",
+    "aos-2d-fet",
+    "agsiox-diffusive"
+  ]
+}

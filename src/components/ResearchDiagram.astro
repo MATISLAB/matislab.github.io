@@ -1,0 +1,61 @@
+---
+interface Props {
+  diagramType: 'filamentary' | 'diffusive' | '2d-fet';
+  caption: string;
+}
+const { diagramType, caption } = Astro.props;
+---
+
+<figure class="diagram-fig rule-box">
+  <svg viewBox="0 0 480 180" class="diagram-svg" role="img" aria-label={caption}>
+    {diagramType === 'filamentary' && (
+      <g>
+        <rect x="60" y="30" width="360" height="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <rect x="60" y="58" width="360" height="64" fill="var(--paper)" stroke="var(--major)" stroke-width="1" />
+        <rect x="60" y="122" width="360" height="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <polyline points="240,58 232,76 248,92 236,108 242,122" fill="none" stroke="var(--acc)" stroke-width="2.2" />
+        <text x="72" y="48" fill="var(--ink)" font-family="monospace" font-size="11">TE · TiN (+V)</text>
+        <text x="72" y="94" fill="var(--mute)" font-family="monospace" font-size="11">HIGH-K / AOS OXIDE</text>
+        <text x="72" y="140" fill="var(--ink)" font-family="monospace" font-size="11">BE · Pt (GND)</text>
+      </g>
+    )}
+    {diagramType === 'diffusive' && (
+      <g>
+        <rect x="60" y="30" width="360" height="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <rect x="60" y="58" width="360" height="64" fill="var(--paper)" stroke="var(--major)" stroke-width="1" />
+        <rect x="60" y="122" width="360" height="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <circle cx="215" cy="74" r="4" fill="var(--acc)" />
+        <circle cx="242" cy="86" r="5" fill="var(--acc)" />
+        <circle cx="265" cy="96" r="4" fill="var(--acc)" />
+        <circle cx="236" cy="108" r="3.5" fill="var(--acc)" />
+        <text x="72" y="48" fill="var(--ink)" font-family="monospace" font-size="11">ACTIVE ELECTRODE (Ag)</text>
+        <text x="72" y="140" fill="var(--ink)" font-family="monospace" font-size="11">INERT ELECTRODE (Pt)</text>
+      </g>
+    )}
+    {diagramType === '2d-fet' && (
+      <g>
+        <rect x="60" y="118" width="360" height="30" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <rect x="60" y="92" width="360" height="26" fill="var(--paper)" stroke="var(--major)" stroke-width="1" />
+        <rect x="60" y="84" width="360" height="8" fill="var(--acc)" />
+        <rect x="160" y="54" width="160" height="30" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+        <text x="172" y="73" fill="var(--ink)" font-family="monospace" font-size="11">TOP GATE</text>
+        <text x="72" y="137" fill="var(--ink)" font-family="monospace" font-size="11">p++ Si BACK GATE</text>
+      </g>
+    )}
+  </svg>
+  <figcaption class="telemetry rule-t">{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram-fig {
+    margin: 2rem 0;
+  }
+  .diagram-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .diagram-fig figcaption {
+    padding: 0.6rem 0.9rem;
+  }
+</style>

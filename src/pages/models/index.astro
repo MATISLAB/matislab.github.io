@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MiniIVSparkline from '../../components/MiniIVSparkline.astro';
+import { getCollection } from 'astro:content';
+
+const models = await getCollection('models');
+const families = [...new Set(models.map((m) => m.data.deviceClass))];
+const simulators = [...new Set(models.flatMap((m) => m.data.simulator))];
+---
+
+<BaseLayout title="Compact Models — MATIS Lab" description="Verified compact models for emerging devices, memristors, and 2D FETs.">
+  <section class="container page-head">
+    <p class="telemetry">01 / COMPACT MODELS</p>
+    <h1 class="t-section">Compact Model Library</h1>
+    <p class="lead">
+      Verilog-A, OSDI/ngspice, and Keysight ADS compact models with parity-tested I–V playgrounds and versioned DOIs.
+    </p>
+  </section>
+
+  <section class="container page-body">
+    {models.length === 0 ? (
+      <div class="rule-box empty-state">
+        <p class="telemetry">STATUS · AWAITING VERIFIED MODEL REPOSITORIES</p>
+        <p>
+          No compact models are currently published. Per MATIS Lab provenance policy, models appear here only after
+          OpenVAF/ngspice CI verification and dataset provenance checks pass.
+        </p>
+      </div>
+    ) : (
+      <>
+        <div class="filter-bar rule-t rule-b">
+          <div class="filter-group">
+            <span class="telemetry">Family</span>
+            <button type="button" class="btn-hairline filter-btn active" data-filter-family="all">All</button>
+            {families.map((f) => (
+              <button type="button" class="btn-hairline filter-btn" data-filter-family={f}>{f}</button>
+            ))}
+          </div>
+          <div class="filter-group">
+            <span class="telemetry">Simulator</span>
+            <button type="button" class="btn-hairline filter-btn active" data-filter-sim="all">All</button>
+            {simulators.map((s) => (
+              <button type="button" class="btn-hairline filter-btn" data-filter-sim={s}>{s}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="model-table">
+            <thead>
+              <tr class="rule-b">
+                <th class="telemetry">ID</th>
+                <th class="telemetry">Model</th>
+                <th class="telemetry">I–V</th>
+                <th class="telemetry">Family</th>
+                <th class="telemetry">Simulators</th>
+                <th class="telemetry">Version</th>
+                <th class="telemetry">License</th>
+              </tr>
+            </thead>
+            <tbody>
+              {models.map((m) => (
+                <tr
+                  class="rule-b model-row"
+                  data-family={m.data.deviceClass}
+                  data-sims={m.data.simulator.join(',')}
+                >
+                  <td class="t-mono num">{m.data.modelId}</td>
+                  <td>
+                    <a href={`/models/${m.id}`} class="model-link">{m.data.title}</a>
+                    <div class="telemetry">{m.data.deviceType}</div>
+                  </td>
+                  <td>
+                    <MiniIVSparkline
+                      vSweep={m.data.ivPreset.vSweep}
+                      rRatio={m.data.ivPreset.rRatio}
+                      vSet={m.data.ivPreset.vSet}
+                      vReset={m.data.ivPreset.vReset}
+                    />
+                  </td>
+                  <td class="t-mono">{m.data.deviceClass}</td>
+                  <td class="t-mono">{m.data.simulator.join(' · ')}</td>
+                  <td class="t-mono num">{m.data.version}</td>
+                  <td class="t-mono">{m.data.license}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  let activeFamily = 'all';
+  let activeSim = 'all';
+
+  function applyFilters() {
+    document.querySelectorAll('.model-row').forEach((row) => {
+      const el = row as HTMLElement;
+      const fam = el.dataset.family || '';
+      const sims = (el.dataset.sims || '').split(',');
+      const okFam = activeFamily === 'all' || fam === activeFamily;
+      const okSim = activeSim === 'all' || sims.includes(activeSim);
+      el.style.display = okFam && okSim ? '' : 'none';
+    });
+  }
+
+  document.querySelectorAll('[data-filter-family]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFamily = (btn as HTMLElement).dataset.filterFamily || 'all';
+      document.querySelectorAll('[data-filter-family]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll('[data-filter-sim]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeSim = (btn as HTMLElement).dataset.filterSim || 'all';
+      document.querySelectorAll('[data-filter-sim]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    });
+  });
+</script>
+
+<style>
+  .page-head {
+    padding-block: 3.5rem 2rem;
+  }
+  .lead {
+    max-width: 62ch;
+    color: var(--mute);
+    margin-top: 0.75rem;
+  }
+  .empty-state {
+    padding: 2rem;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-block: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .filter-btn.active {
+    border-color: var(--acc);
+    color: var(--acc);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .model-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .model-table th,
+  .model-table td {
+    padding: 0.9rem 0.75rem;
+    vertical-align: top;
+  }
+  .model-link {
+    font-weight: 400;
+    font-size: 1.1rem;
+  }
+  .model-link:hover {
+    color: var(--acc);
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+code: "GUIDE-02"
+title: "Keysight ADS Verilog-A Compact Model Setup"
+category: "EDA Workflow"
+updated: "2026-12-04"
+summary: "How to import, compile, and simulate a Verilog-A memristor or transistor model in Keysight ADS."
+order: 2
+source: "https://edadocs.software.keysight.com/"
+---
+
+## 1. Add the Verilog-A Module to Your Workspace
+
+1. Open your ADS workspace and place the `.va` source file inside the workspace's `veriloga/` directory (or add its path via **Options → Preferences → Verilog-A**).
+2. Create a new schematic symbol or use **File → New → Design** and attach a **Verilog-A** component pointing to the module name.
+
+## 2. Configure Transient or DC Sweep
+
+For hysteretic devices (such as filamentary RRAM or diffusive memristors), use a **Transient** simulation with a piecewise-linear (`VtPWL`) triangular voltage waveform rather than a stateless DC sweep:
+
+- Set `MaxTimeStep` small enough to resolve switching transitions (e.g., `1 ms` for `1 s` quasi-static ramps).
+- Check `status=all` in the simulation log to confirm the Verilog-A compiler built the shared object without warnings.

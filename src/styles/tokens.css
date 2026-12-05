@@ -1,0 +1,49 @@
+/* MATIS Lab v6 Design Tokens (Section 3.1)
+ * Archival Light is base; Dark-Field applies under prefers-color-scheme: dark
+ * (guarded by :root:not([data-theme="light"])) AND :root[data-theme="dark"].
+ */
+
+:root {
+  --paper: #F5F1E8;
+  --surface: #EDE8DC;
+  --minor: #E4DDD0;
+  --major: #D0C8B8;
+  --ink: #181614;
+  --mute: #5A554C;
+  --acc: #1D4ED8;
+
+  --font-display: 'STIX Two Text', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Switzer', 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Iosevka', 'Commit Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-doto: 'Doto', monospace;
+  --font-departure: 'Departure Mono', 'Iosevka', monospace;
+  --font-redaction: 'Redaction', Georgia, serif;
+  --font-redaction-35: 'Redaction 35', 'Redaction', Georgia, serif;
+  --font-redaction-50: 'Redaction 50', 'Redaction 35', Georgia, serif;
+
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 280ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #07080A;
+    --surface: #0D0F13;
+    --minor: #12141A;
+    --major: #222630;
+    --ink: #F2EFE9;
+    --mute: #8E8C84;
+    --acc: #5B7CFF;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #07080A;
+  --surface: #0D0F13;
+  --minor: #12141A;
+  --major: #222630;
+  --ink: #F2EFE9;
+  --mute: #8E8C84;
+  --acc: #5B7CFF;
+}

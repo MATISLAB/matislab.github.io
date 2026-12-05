@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const guides = (await getCollection('resources')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Guides & Resources — MATIS Lab" description="Student-facing walkthroughs for ngspice, Verilog-A with OpenVAF/OSDI, and Keysight ADS.">
+  <section class="container page-head">
+    <p class="telemetry">02 / GUIDES & RESOURCES</p>
+    <h1 class="t-section">EDA & Modeling Guides</h1>
+    <p class="lead">
+      Tested walkthroughs for ngspice, Verilog-A compilation with OpenVAF/OSDI, and Keysight ADS setup.
+    </p>
+  </section>
+
+  <section class="container">
+    {guides.length === 0 ? (
+      <div class="rule-box empty-state">
+        <p class="telemetry">STATUS · AWAITING TESTED WALKTHROUGHS</p>
+        <p>
+          No guides are currently published. Only verified, tested simulator instructions with documented provenance are
+          included here.
+        </p>
+      </div>
+    ) : (
+      <ul class="guide-list">
+        {guides.map((g) => (
+          <li class="rule-t guide-item">
+            <a href={`/resources/${g.id}`} class="guide-link">
+              <span class="telemetry">{g.data.code} · {g.data.category}</span>
+              <h2>{g.data.title}</h2>
+              <p>{g.data.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: 3.5rem 2rem;
+  }
+  .lead {
+    max-width: 62ch;
+    color: var(--mute);
+  }
+  .empty-state {
+    padding: 2rem;
+  }
+  .guide-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .guide-item {
+    padding-block: 1.5rem;
+  }
+  .guide-link h2 {
+    margin: 0.35rem 0;
+    font-weight: 400;
+  }
+  .guide-link:hover h2 {
+    color: var(--acc);
+  }
+  .guide-link p {
+    margin: 0;
+    color: var(--mute);
+    max-width: 65ch;
+  }
+</style>

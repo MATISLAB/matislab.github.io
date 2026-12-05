@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { Code } from 'astro:components';
+import { mapShikiLang } from '../../lib/shiki';
+
+export async function getStaticPaths() {
+  const models = await getCollection('models');
+  return models.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={`${d.title} — MATIS Lab`} description={d.summary}>
+  <article class="container datasheet">
+    <header class="ds-header rule-b">
+      <p class="telemetry">
+        <a href="/models">← Compact Models</a> · {d.modelId} · {d.deviceClass}
+      </p>
+      <h1 class="t-section">{d.title}</h1>
+      <p class="ds-summary">{d.summary}</p>
+
+      <dl class="spec-strip rule-t">
+        <div>
+          <dt class="telemetry">Version</dt>
+          <dd class="t-mono num">{d.version}</dd>
+        </div>
+        <div>
+          <dt class="telemetry">License</dt>
+          <dd class="t-mono">{d.license}</dd>
+        </div>
+        <div>
+          <dt class="telemetry">Simulators</dt>
+          <dd class="t-mono">{d.simulator.join(', ')}</dd>
+        </div>
+        {d.doi && (
+          <div>
+            <dt class="telemetry">DOI</dt>
+            <dd class="t-mono">{d.doi}</dd>
+          </div>
+        )}
+        <div>
+          <dt class="telemetry">Repository</dt>
+          <dd class="t-mono">
+            <a href={d.repoUrl} target="_blank" rel="noopener noreferrer">Source ↗</a>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="ds-section rule-b">
+      <h2 class="telemetry">01 / Governing Equations & Physics</h2>
+      <div class="prose-body">
+        <Content />
+      </div>
+    </section>
+
+    <section class="ds-section rule-b">
+      <h2 class="telemetry">02 / Interactive I–V Playground</h2>
+      <div class="playground rule-box" data-iv-playground data-preset={JSON.stringify(d.ivPreset)}>
+        <div class="pg-controls">
+          <label class="pg-slider">
+            <span class="telemetry">V_sweep (V): <strong class="t-mono num" data-val-vsweep>{d.ivPreset.vSweep}</strong></span>
+            <input type="range" min="0.5" max="5" step="0.1" value={d.ivPreset.vSweep} data-input-vsweep />
+          </label>
+          <label class="pg-slider">
+            <span class="telemetry">R_off / R_on: <strong class="t-mono num" data-val-rratio>{d.ivPreset.rRatio}</strong></span>
+            <input type="range" min="2" max="200" step="1" value={d.ivPreset.rRatio} data-input-rratio />
+          </label>
+          <label class="pg-slider">
+            <span class="telemetry">V_set (V): <strong class="t-mono num" data-val-vset>{d.ivPreset.vSet}</strong></span>
+            <input type="range" min="0.2" max="3" step="0.05" value={d.ivPreset.vSet} data-input-vset />
+          </label>
+        </div>
+        <canvas class="pg-canvas" width="640" height="300" aria-label="Interactive I-V curve plot"></canvas>
+      </div>
+    </section>
+
+    <section class="ds-section rule-b">
+      <h2 class="telemetry">03 / Parameters</h2>
+      <div class="table-wrap">
+        <table class="param-table">
+          <thead>
+            <tr class="rule-b">
+              <th class="telemetry">Symbol</th>
+              <th class="telemetry">Parameter</th>
+              <th class="telemetry">Default</th>
+              <th class="telemetry">Units</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.parameters.map((p) => (
+              <tr class="rule-b">
+                <td class="t-mono">{p.symbol}</td>
+                <td>{p.name}</td>
+                <td class="t-mono num">{p.defaultValue}</td>
+                <td class="t-mono">{p.units}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ds-section rule-b">
+      <h2 class="telemetry">04 / Implementation Snippets</h2>
+      <div class="code-tabs" data-code-tabs>
+        <div class="tab-bar">
+          {d.codeSnippets.map((snip, idx) => (
+            <button
+              type="button"
+              class:list={['btn-hairline tab-btn', { active: idx === 0 }]}
+              data-tab-btn={idx}
+            >
+              {snip.label}
+            </button>
+          ))}
+        </div>
+        {d.codeSnippets.map((snip, idx) => (
+          <div class:list={['tab-panel', { hidden: idx !== 0 }]} data-tab-panel={idx}>
+            <div class="panel-head rule-b">
+              <span class="telemetry">{snip.filename}</span>
+              <button type="button" class="btn-hairline" data-copy-text={snip.code}>Copy</button>
+            </div>
+            <Code code={snip.code} lang={mapShikiLang(snip.language) as any} themes={{ light: 'github-light', dark: 'github-dark' }} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <div class="bib-head">
+        <h2 class="telemetry">05 / Citation (BibTeX)</h2>
+        <button type="button" class="btn-hairline" data-copy-text={d.bibtex}>Copy BibTeX</button>
+      </div>
+      <pre class="rule-box bib-pre t-mono">{d.bibtex}</pre>
+      <p class="telemetry">Source provenance: {d.source}</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('[data-code-tabs]').forEach((root) => {
+    const btns = root.querySelectorAll('[data-tab-btn]');
+    const panels = root.querySelectorAll('[data-tab-panel]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = (btn as HTMLElement).dataset.tabBtn;
+        btns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', (p as HTMLElement).dataset.tabPanel !== idx);
+        });
+      });
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = (btn as HTMLElement).dataset.copyText || '';
+      await navigator.clipboard.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1400);
+    });
+  });
+
+  // Minimal 3-slider I-V playground
+  document.querySelectorAll('[data-iv-playground]').forEach((pg) => {
+    const canvas = pg.querySelector('canvas') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const inSweep = pg.querySelector('[data-input-vsweep]') as HTMLInputElement;
+    const inRatio = pg.querySelector('[data-input-rratio]') as HTMLInputElement;
+    const inSet = pg.querySelector('[data-input-vset]') as HTMLInputElement;
+    const outSweep = pg.querySelector('[data-val-vsweep]')!;
+    const outRatio = pg.querySelector('[data-val-rratio]')!;
+    const outSet = pg.querySelector('[data-val-vset]')!;
+
+    function draw() {
+      const vSweep = parseFloat(inSweep.value);
+      const rRatio = parseFloat(inRatio.value);
+      const vSet = parseFloat(inSet.value);
+      outSweep.textContent = vSweep.toFixed(1);
+      outRatio.textContent = String(rRatio);
+      outSet.textContent = vSet.toFixed(2);
+
+      const cs = getComputedStyle(document.documentElement);
+      const paper = cs.getPropertyValue('--surface').trim();
+      const major = cs.getPropertyValue('--major').trim();
+      const acc = cs.getPropertyValue('--acc').trim();
+      const mute = cs.getPropertyValue('--mute').trim();
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx!.fillStyle = paper;
+      ctx!.fillRect(0, 0, w, h);
+
+      ctx!.strokeStyle = major;
+      ctx!.lineWidth = 1;
+      ctx!.beginPath();
+      ctx!.moveTo(0, h / 2);
+      ctx!.lineTo(w, h / 2);
+      ctx!.moveTo(w / 2, 0);
+      ctx!.lineTo(w / 2, h);
+      ctx!.stroke();
+
+      ctx!.strokeStyle = acc;
+      ctx!.lineWidth = 2;
+      ctx!.beginPath();
+      const steps = 160;
+      const rOn = 1000;
+      const rOff = rOn * rRatio;
+      const iMax = vSweep / rOn;
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const v = t < 0.5 ? -vSweep + t * 2 * 2 * vSweep : vSweep - (t - 0.5) * 2 * 2 * vSweep;
+        const state = v > vSet ? 1 : v < -vSet * 0.8 ? 0 : t < 0.5 ? 0.1 : 0.9;
+        const r = rOff - state * (rOff - rOn);
+        const cur = v / r;
+        const x = ((v / vSweep) * 0.42 + 0.5) * w;
+        const y = (0.5 - (cur / iMax) * 0.42) * h;
+        if (i === 0) ctx!.moveTo(x, y);
+        else ctx!.lineTo(x, y);
+      }
+      ctx!.stroke();
+
+      ctx!.fillStyle = mute;
+      ctx!.font = '11px monospace';
+      ctx!.fillText(`V: ±${vSweep.toFixed(1)} V`, 12, 20);
+    }
+
+    [inSweep, inRatio, inSet].forEach((el) => el.addEventListener('input', draw));
+    window.addEventListener('matis:theme-change', draw);
+    draw();
+  });
+</script>
+
+<style>
+  .datasheet {
+    padding-block: 3rem;
+  }
+  .ds-header {
+    padding-bottom: 2rem;
+  }
+  .ds-summary {
+    max-width: 68ch;
+    color: var(--mute);
+  }
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    padding-top: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .spec-strip dd {
+    margin: 0.2rem 0 0 0;
+  }
+  .ds-section {
+    padding-block: 2rem;
+  }
+  .pg-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .pg-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .pg-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-top: 1px solid var(--major);
+  }
+  .param-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .param-table th,
+  .param-table td {
+    padding: 0.65rem 0.75rem;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn.active {
+    border-color: var(--acc);
+    color: var(--acc);
+  }
+  .tab-panel.hidden {
+    display: none;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--major);
+    border-bottom: 0;
+  }
+  .bib-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .bib-pre {
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+</style>

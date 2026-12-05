@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const resources = await getCollection('resources');
+  return resources.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={`${d.title} — MATIS Lab`} description={d.summary}>
+  <article class="container guide-article">
+    <header class="rule-b">
+      <p class="telemetry">
+        <a href="/resources">← Guides</a> · {d.code} · {d.category} · Updated {d.updated}
+      </p>
+      <h1 class="t-section">{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+    </header>
+    <div class="prose-body">
+      <Content />
+    </div>
+    <footer class="rule-t">
+      <p class="telemetry">Source provenance: {d.source}</p>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .guide-article {
+    padding-block: 3rem;
+  }
+  .guide-article header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .lead {
+    color: var(--mute);
+    max-width: 65ch;
+  }
+  .guide-article footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+  }
+</style>

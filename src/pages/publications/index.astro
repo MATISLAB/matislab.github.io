@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const enabled = import.meta.env.PUBLIC_ENABLE_PUBLICATIONS === 'true';
+const pubs = enabled ? (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year) : [];
+---
+
+<BaseLayout title="Publications — MATIS Lab" description="MATIS Laboratory publications.">
+  <section class="container page-head">
+    <p class="telemetry">04 / PUBLICATIONS</p>
+    <h1 class="t-section">Publications</h1>
+  </section>
+
+  <section class="container">
+    {!enabled || pubs.length === 0 ? (
+      <div class="rule-box empty-state">
+        <p class="telemetry">FEATURE FLAG · PUBLICATIONS HIDDEN</p>
+        <p>
+          Publications are hidden until verified entries are supplied by the laboratory.
+        </p>
+      </div>
+    ) : (
+      <ul class="pub-list">
+        {pubs.map((p) => (
+          <li class="rule-t pub-item">
+            <span class="telemetry">{p.data.year} · {p.data.type}</span>
+            <h2>{p.data.title}</h2>
+            <p class="t-mono">{p.data.authors.join(', ')}</p>
+            <p class="telemetry">{p.data.venue}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: 3.5rem 2rem;
+  }
+  .empty-state {
+    padding: 2rem;
+  }
+  .pub-list {
+    list-style: none;
+    padding: 0;
+  }
+  .pub-item {
+    padding-block: 1.25rem;
+  }
+</style>

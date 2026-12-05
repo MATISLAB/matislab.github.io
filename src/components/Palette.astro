@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+
+const models = await getCollection('models');
+const resources = await getCollection('resources');
+const research = await getCollection('research');
+
+const items = [
+  { title: 'Overview', url: '/#act-1', group: 'Home' },
+  { title: 'Compact-Model Devices', url: '/#act-2', group: 'Home' },
+  { title: '8×8 Memristive Crossbar', url: '/#act-3', group: 'Home' },
+  { title: 'Cleanroom Equipment', url: '/#act-4', group: 'Home' },
+  { title: 'Lab Directory', url: '/#act-5', group: 'Home' },
+  { title: 'Compact Models', url: '/models', group: 'Pages' },
+  { title: 'Simulation & EDA Guides', url: '/resources', group: 'Pages' },
+  { title: 'Research', url: '/research', group: 'Pages' },
+  { title: 'Equipment & Cleanroom', url: '/equipment', group: 'Pages' },
+  ...models.map((m) => ({ title: `${m.data.modelId} — ${m.data.title}`, url: `/models/${m.id}`, group: 'Models' })),
+  ...resources.map((r) => ({ title: r.data.title, url: `/resources/${r.id}`, group: 'Guides' })),
+  ...research.map((r) => ({ title: r.data.title, url: `/research/${r.id}`, group: 'Research' })),
+];
+---
+
+<dialog class="palette-dialog rule-box" id="command-palette" aria-label="Search site" data-palette-items={JSON.stringify(items)}>
+  <div class="palette-head rule-b">
+    <span class="telemetry">Search</span>
+    <input
+      type="search"
+      class="palette-input t-mono"
+      placeholder="Jump to model, guide, research, or act..."
+      aria-label="Search site"
+      data-palette-input
+    />
+    <button type="button" class="btn-hairline" data-palette-close aria-label="Close search">ESC</button>
+  </div>
+  <ul class="palette-results" data-palette-results role="listbox"></ul>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('command-palette') as HTMLDialogElement | null;
+  if (dialog) {
+    const input = dialog.querySelector('[data-palette-input]') as HTMLInputElement;
+    const list = dialog.querySelector('[data-palette-results]') as HTMLUListElement;
+    const items: Array<{ title: string; url: string; group: string }> = JSON.parse(
+      dialog.dataset.paletteItems || '[]'
+    );
+    let lastFocus: HTMLElement | null = null;
+
+    function render(query: string) {
+      const q = query.trim().toLowerCase();
+      const filtered = q
+        ? items.filter((i) => i.title.toLowerCase().includes(q) || i.group.toLowerCase().includes(q))
+        : items;
+
+      list.innerHTML = '';
+      if (filtered.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'palette-empty telemetry';
+        li.textContent = 'No matching entries';
+        list.appendChild(li);
+        return;
+      }
+
+      for (const item of filtered) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = 'palette-item rule-b';
+        a.innerHTML = `<span class="telemetry">${item.group}</span><span>${item.title}</span>`;
+        a.addEventListener('click', () => dialog?.close());
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    }
+
+    function openPalette() {
+      lastFocus = document.activeElement as HTMLElement | null;
+      render('');
+      dialog?.showModal();
+      input.value = '';
+      input.focus();
+    }
+
+    function closePalette() {
+      dialog?.close();
+      lastFocus?.focus();
+    }
+
+    document.querySelectorAll('[data-palette-open]').forEach((btn) => {
+      btn.addEventListener('click', openPalette);
+    });
+    dialog.querySelector('[data-palette-close]')?.addEventListener('click', closePalette);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closePalette();
+    });
+    dialog.addEventListener('close', () => {
+      lastFocus?.focus();
+    });
+
+    input.addEventListener('input', () => render(input.value));
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) closePalette();
+        else openPalette();
+      }
+    });
+  }
+</script>
+
+<style>
+  .palette-dialog {
+    width: min(640px, 92vw);
+    padding: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--major);
+  }
+  .palette-dialog::backdrop {
+    background: color-mix(in srgb, var(--paper) 75%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  .palette-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  .palette-input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+  }
+  .palette-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  :global(.palette-item) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+  }
+  :global(.palette-item:hover),
+  :global(.palette-item:focus-visible) {
+    background: var(--surface);
+    color: var(--acc);
+  }
+  :global(.palette-empty) {
+    padding: 1.5rem 1rem;
+  }
+</style>

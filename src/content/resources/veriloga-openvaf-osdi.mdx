@@ -1,0 +1,38 @@
+---
+code: "GUIDE-01"
+title: "Compiling Verilog-A with OpenVAF & OSDI for ngspice"
+category: "Simulator Setup"
+updated: "2026-12-04"
+summary: "Step-by-step workflow to compile a Verilog-A compact model into an OSDI shared library and run a DC sweep in ngspice."
+order: 1
+source: "https://openvaf.semimod.de/ & https://ngspice.sourceforge.io/"
+---
+
+## 1. Compile Verilog-A to OSDI
+
+[OpenVAF](https://openvaf.semimod.de/) compiles standard Verilog-A (`*.va`) compact models into OS-native OSDI (Open Source Device Interface) shared libraries that load directly into `ngspice` (v39+) without rebuilding the simulator.
+
+```bash
+openvaf model.va -o model.osdi
+```
+
+## 2. Load the OSDI Library in ngspice
+
+In your SPICE netlist `.control` block, load the compiled `.osdi` file with `osdi` before running `dc` or `tran` analysis:
+
+```ini
+* Load compiled OSDI device model
+.model rram_dev hfox_rram_ref(r_on=1e3 r_off=1e5 v_set=1.2 v_reset=-1.0)
+N1 te be rram_dev
+
+.control
+  osdi ./model.osdi
+  dc Vsrc -1.6 1.8 0.02
+  plot i(Vsrc)
+.endc
+```
+
+## 3. Troubleshooting
+
+- Ensure the `.model` type name matches the Verilog-A `module` name.
+- Use `pre_osdi ./model.osdi` if referencing the device inside a `.subckt` instantiated before `.control`.

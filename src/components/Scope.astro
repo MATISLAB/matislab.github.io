@@ -1,0 +1,327 @@
+---
+/**
+ * Act II HTML/2D Oscilloscope Overlay
+ * Supports Linear / Log |I|-V toggle, 4 cycle-to-cycle ghost curves,
+ * probe-tip crosshair (V, I), horizontal drag-to-scrub (touch-action: pan-y),
+ * Measured vs Model toggle, and conditional state-variable readout.
+ */
+---
+
+<div class="scope-wrap rule-box" data-scope>
+  <div class="scope-bar rule-b">
+    <span class="telemetry" data-scope-title>I–V Oscilloscope</span>
+    <div class="scope-controls">
+      <button type="button" class="btn-hairline" data-scope-scale aria-pressed="false">Linear I–V</button>
+      <button type="button" class="btn-hairline" data-scope-mode hidden aria-pressed="false">Model</button>
+      <button type="button" class="btn-hairline" data-scope-sem hidden aria-pressed="false">SEM</button>
+    </div>
+  </div>
+
+  <div class="scope-stage">
+    <canvas class="scope-canvas" data-scope-canvas width="560" height="280" aria-label="Device I-V oscilloscope"></canvas>
+    <div class="scope-readout telemetry">
+      <span data-scope-vi>V = +0.00 V · I = 0.00e+0 A</span>
+      <span data-scope-state hidden></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { readThemeTokens, onThemeTokensChange } from '../home/tokens';
+
+  export interface DeviceCycle {
+    V: number[];
+    I: number[];
+    state?: number[];
+  }
+
+  export interface DeviceData {
+    id: string;
+    family: string;
+    name: string;
+    stack: string[];
+    units: { V: string; I: string };
+    cycles: DeviceCycle[];
+    model_cycle?: DeviceCycle;
+    state_label?: string;
+    sem_image?: string | null;
+    source: string;
+  }
+
+  function initScopes() {
+    document.querySelectorAll('[data-scope]').forEach((root) => {
+      const canvas = root.querySelector('[data-scope-canvas]') as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const titleEl = root.querySelector('[data-scope-title]') as HTMLElement;
+      const scaleBtn = root.querySelector('[data-scope-scale]') as HTMLButtonElement;
+      const modeBtn = root.querySelector('[data-scope-mode]') as HTMLButtonElement;
+      const semBtn = root.querySelector('[data-scope-sem]') as HTMLButtonElement;
+      const viEl = root.querySelector('[data-scope-vi]') as HTMLElement;
+      const stateEl = root.querySelector('[data-scope-state]') as HTMLElement;
+
+      let isLog = false;
+      let showModel = false;
+      let scrubIndex = 0;
+      let probeIdx: number | null = null;
+      let currentDevice: DeviceData | null = null;
+
+      function formatCurrent(val: number): string {
+        const abs = Math.abs(val);
+        if (abs === 0) return '0.00 A';
+        if (abs < 1e-6) return `${(val * 1e9).toFixed(2)} nA`;
+        if (abs < 1e-3) return `${(val * 1e6).toFixed(2)} µA`;
+        if (abs < 1) return `${(val * 1e3).toFixed(2)} mA`;
+        return `${val.toFixed(3)} A`;
+      }
+
+      function draw() {
+        const t = readThemeTokens();
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx!.fillStyle = t.surface;
+        ctx!.fillRect(0, 0, w, h);
+
+        // Grid axes
+        ctx!.strokeStyle = t.major;
+        ctx!.lineWidth = 1;
+        ctx!.beginPath();
+        ctx!.moveTo(0, h / 2);
+        ctx!.lineTo(w, h / 2);
+        ctx!.moveTo(w / 2, 0);
+        ctx!.lineTo(w / 2, h);
+        ctx!.stroke();
+
+        if (!currentDevice || !currentDevice.cycles?.length) {
+          ctx!.fillStyle = t.mute;
+          ctx!.font = '11px monospace';
+          ctx!.fillText('AWAITING FITTED DEVICE CYCLES (public/data/devices.json)', 16, h / 2 - 8);
+          return;
+        }
+
+        const primary = showModel && currentDevice.model_cycle ? currentDevice.model_cycle : currentDevice.cycles[0];
+        const allV = primary.V;
+        const allI = primary.I;
+        const vMax = Math.max(0.5, ...allV.map(Math.abs));
+        const iMax = Math.max(1e-9, ...allI.map(Math.abs));
+
+        const mapX = (v: number) => ((v / vMax) * 0.42 + 0.5) * w;
+        const mapY = (cur: number) => {
+          if (isLog) {
+            const logMin = -11;
+            const logMax = Math.ceil(Math.log10(iMax));
+            const lg = Math.log10(Math.max(1e-12, Math.abs(cur)));
+            const norm = Math.min(1, Math.max(0, (lg - logMin) / Math.max(1, logMax - logMin)));
+            return (0.9 - norm * 0.8) * h;
+          }
+          return (0.5 - (cur / iMax) * 0.42) * h;
+        };
+
+        // Up to 4 cycle-to-cycle ghost curves
+        const ghosts = currentDevice.cycles.slice(1, 5);
+        ctx!.strokeStyle = t.mute;
+        ctx!.globalAlpha = 0.25;
+        ctx!.lineWidth = 1;
+        for (const g of ghosts) {
+          ctx!.beginPath();
+          for (let i = 0; i < g.V.length; i++) {
+            const x = mapX(g.V[i]);
+            const y = mapY(g.I[i]);
+            if (i === 0) ctx!.moveTo(x, y);
+            else ctx!.lineTo(x, y);
+          }
+          ctx!.stroke();
+        }
+        ctx!.globalAlpha = 1;
+
+        // Primary curve
+        ctx!.strokeStyle = t.acc;
+        ctx!.lineWidth = 2;
+        ctx!.beginPath();
+        for (let i = 0; i < allV.length; i++) {
+          const x = mapX(allV[i]);
+          const y = mapY(allI[i]);
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.stroke();
+
+        // Active scrub / probe point
+        const idx = Math.min(allV.length - 1, Math.max(0, probeIdx ?? scrubIndex));
+        const px = mapX(allV[idx]);
+        const py = mapY(allI[idx]);
+
+        ctx!.strokeStyle = t.ink;
+        ctx!.lineWidth = 1;
+        ctx!.setLineDash([3, 3]);
+        ctx!.beginPath();
+        ctx!.moveTo(px, 0);
+        ctx!.lineTo(px, h);
+        ctx!.moveTo(0, py);
+        ctx!.lineTo(w, py);
+        ctx!.stroke();
+        ctx!.setLineDash([]);
+
+        ctx!.fillStyle = t.acc;
+        ctx!.beginPath();
+        ctx!.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx!.fill();
+
+        viEl.textContent = `V = ${allV[idx].toFixed(2)} ${currentDevice.units.V} · I = ${formatCurrent(allI[idx])}`;
+        if (primary.state && primary.state[idx] !== undefined && currentDevice.state_label) {
+          stateEl.hidden = false;
+          stateEl.textContent = `${currentDevice.state_label}: ${primary.state[idx].toFixed(3)}`;
+        } else {
+          stateEl.hidden = true;
+        }
+      }
+
+      scaleBtn.addEventListener('click', () => {
+        isLog = !isLog;
+        scaleBtn.textContent = isLog ? 'Log |I|–V' : 'Linear I–V';
+        scaleBtn.setAttribute('aria-pressed', String(isLog));
+        draw();
+      });
+
+      modeBtn.addEventListener('click', () => {
+        showModel = !showModel;
+        modeBtn.textContent = showModel ? 'Model' : 'Measured';
+        modeBtn.setAttribute('aria-pressed', String(showModel));
+        draw();
+      });
+
+      // Horizontal drag-to-scrub (touch-action: pan-y so vertical scroll never fights)
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!currentDevice?.cycles?.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const len = currentDevice.cycles[0].V.length;
+        if (dragging) {
+          if (Math.abs(e.clientY - startY) > Math.abs(e.clientX - startX) + 8) {
+            dragging = false;
+            return;
+          }
+          scrubIndex = Math.floor(frac * (len - 1));
+          probeIdx = scrubIndex;
+          root.dispatchEvent(new CustomEvent('matis:scope-scrub', { detail: { frac, index: scrubIndex } }));
+          draw();
+        } else {
+          probeIdx = Math.floor(frac * (len - 1));
+          draw();
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+      canvas.addEventListener('pointerleave', () => {
+        probeIdx = null;
+        draw();
+      });
+
+      // Listen for scroll-synchronized SET / RESET phase from Act II
+      window.addEventListener('matis:scope-phase', ((e: CustomEvent<{ phase: number }>) => {
+        if (!currentDevice?.cycles?.length) return;
+        const len = currentDevice.cycles[0].V.length;
+        const p = Math.min(1, Math.max(0, e.detail.phase));
+        scrubIndex = Math.floor(p * (len - 1));
+        probeIdx = scrubIndex;
+        draw();
+      }) as EventListener);
+
+      // Listen for device updates from Act II controller
+      window.addEventListener('matis:device-active', ((e: CustomEvent<{ device: DeviceData | null }>) => {
+        currentDevice = e.detail.device;
+        if (currentDevice) {
+          titleEl.textContent = `${currentDevice.name} (model)`;
+          if (currentDevice.model_cycle) {
+            modeBtn.hidden = false;
+            modeBtn.disabled = false;
+            modeBtn.textContent = showModel ? 'Model' : 'Measured';
+          } else {
+            modeBtn.hidden = true;
+            modeBtn.disabled = true;
+          }
+          semBtn.hidden = !currentDevice.sem_image;
+        }
+        draw();
+      }) as EventListener);
+
+      onThemeTokensChange(draw);
+      draw();
+    });
+  }
+
+  initScopes();
+</script>
+
+<style>
+  .scope-wrap {
+    margin-top: 1rem;
+  }
+  .scope-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .scope-controls {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .scope-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .scope-readout {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0.75rem;
+    border-top: 1px solid var(--major);
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 1120px), (max-height: 780px) {
+    .scope-wrap {
+      margin-top: 0.45rem;
+    }
+    .scope-bar {
+      padding: 0.3rem 0.5rem;
+    }
+    .scope-canvas {
+      max-height: 120px;
+    }
+    .scope-readout {
+      padding: 0.28rem 0.5rem;
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 768px) {
+    .scope-wrap {
+      margin-top: 0.25rem;
+    }
+    .scope-bar {
+      padding: 0.22rem 0.4rem;
+    }
+    .scope-canvas {
+      max-height: 68px;
+    }
+    .scope-readout {
+      padding: 0.2rem 0.4rem;
+      font-size: 10.5px;
+    }
+  }
+</style>

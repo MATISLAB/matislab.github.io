@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const tools = [
+  {
+    code: 'EQ-01',
+    name: 'Cascade MicroChamber 4-Probe Station',
+    vendor: 'Cascade Microtech + Semiconductor Parameter Analyzer',
+    role: 'Quasi-static I–V, endurance, retention, and pulsed neuromorphic characterization on patterned 200 mm wafers.',
+  },
+  {
+    code: 'EQ-02',
+    name: 'Moorfield nanoPVD-S10A Sputterer',
+    vendor: 'Moorfield Nanotechnology',
+    role: 'RF/DC magnetron sputtering of metal electrodes (TiN, Pt, W) and high-κ / amorphous oxide switching layers.',
+  },
+  {
+    code: 'EQ-03',
+    name: 'Moorfield MiniLab 060 E-Beam Evaporator',
+    vendor: 'Moorfield Nanotechnology',
+    role: 'High-purity electron-beam physical vapor deposition of contact pads, active Ag/Cu electrodes, and gate stacks.',
+  },
+];
+---
+
+<BaseLayout title="Equipment & Facilities — MATIS Lab" description="Characterization and thin-film deposition tools at MATIS Lab, IIT Madras.">
+  <section class="container page-head">
+    <p class="telemetry">04 / EQUIPMENT &amp; FACILITIES</p>
+    <h1 class="t-section">Characterization &amp; Deposition</h1>
+    <p class="lead">
+      Cleanroom thin-film deposition and electrical characterization infrastructure supporting MATIS Lab device research.
+    </p>
+  </section>
+
+  <section class="container">
+    <div class="eq-grid">
+      {tools.map((t) => (
+        <article class="rule-box eq-card">
+          <span class="telemetry">{t.code} · {t.vendor}</span>
+          <h2>{t.name}</h2>
+          <p>{t.role}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: 3.5rem 2rem;
+  }
+  .lead {
+    color: var(--mute);
+    max-width: 62ch;
+  }
+  .eq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .eq-card {
+    padding: 1.5rem;
+  }
+  .eq-card h2 {
+    margin: 0.45rem 0;
+    font-weight: 400;
+    font-size: 1.35rem;
+  }
+  .eq-card p {
+    color: var(--mute);
+    margin: 0;
+  }
+</style>

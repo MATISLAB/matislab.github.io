@@ -1,0 +1,309 @@
+{
+  "generator": "MATIS Lab Act II refined device builder v2",
+  "contract": {
+    "base_y": 0.0,
+    "centre": [
+      0,
+      0
+    ],
+    "primary_face": "+Z"
+  },
+  "devices": {
+    "hfox_rram": {
+      "files": {
+        "base": "hfox-rram.glb",
+        "overlay": "hfox-rram-filament.glb"
+      },
+      "physics_key": "hfox_rram",
+      "size": [
+        2.2,
+        1.8000000000000003,
+        2.2
+      ],
+      "oxide": {
+        "y0": 0.34,
+        "y1": 1.4600000000000002,
+        "thickness_nm": 12.0,
+        "nm_to_scene": 0.09333333333333334
+      },
+      "filament": {
+        "root": "BE",
+        "slice_nodes": [
+          "Fil_Slice_00",
+          "Fil_Slice_01",
+          "Fil_Slice_02",
+          "Fil_Slice_03",
+          "Fil_Slice_04",
+          "Fil_Slice_05",
+          "Fil_Slice_06",
+          "Fil_Slice_07",
+          "Fil_Slice_08",
+          "Fil_Slice_09",
+          "Fil_Slice_10",
+          "Fil_Slice_11",
+          "Fil_Slice_12",
+          "Fil_Slice_13",
+          "Fil_Slice_14",
+          "Fil_Slice_15",
+          "Fil_Slice_16",
+          "Fil_Slice_17",
+          "Fil_Slice_18",
+          "Fil_Slice_19",
+          "Fil_Slice_20",
+          "Fil_Slice_21",
+          "Fil_Slice_22",
+          "Fil_Slice_23"
+        ],
+        "slice_nm": 0.5,
+        "visible_slices": "floor((thickness_nm - gap_nm) / slice_nm)",
+        "emissive_from": "T_K (iv.T_K) or fill (iv.fill)"
+      },
+      "other_nodes": [
+        "Vacancies_Vo",
+        "OEL_TiOx_Layer"
+      ]
+    },
+    "siox_diffusive": {
+      "files": {
+        "base": "siox-volatile-rram.glb",
+        "overlay": "siox-volatile-rram-filament.glb"
+      },
+      "physics_key": "siox_diffusive",
+      "size": [
+        2.2,
+        1.8000000000000003,
+        2.2
+      ],
+      "oxide": {
+        "y0": 0.34,
+        "y1": 1.4600000000000002,
+        "thickness_nm": 10.0,
+        "nm_to_scene": 0.11200000000000002
+      },
+      "dendrite": {
+        "root": "TE",
+        "segment_nodes": [
+          "AgFil_Seg_00",
+          "AgFil_Seg_01",
+          "AgFil_Seg_02",
+          "AgFil_Seg_03",
+          "AgFil_Seg_04",
+          "AgFil_Seg_05",
+          "AgFil_Seg_06",
+          "AgFil_Seg_07",
+          "AgFil_Seg_08",
+          "AgFil_Seg_09",
+          "AgFil_Seg_10",
+          "AgFil_Seg_11"
+        ],
+        "cluster_nodes": [
+          "Ag_Cluster_00",
+          "Ag_Cluster_01",
+          "Ag_Cluster_02",
+          "Ag_Cluster_03",
+          "Ag_Cluster_04",
+          "Ag_Cluster_05",
+          "Ag_Cluster_06",
+          "Ag_Cluster_07",
+          "Ag_Cluster_08",
+          "Ag_Cluster_09",
+          "Ag_Cluster_10",
+          "Ag_Cluster_11"
+        ],
+        "visible_segments": "round(fill * segment_count)  (fill = iv.fill)"
+      }
+    },
+    "fefet_hzo": {
+      "files": {
+        "base": "fefet-hzo.glb"
+      },
+      "physics_key": "fefet_hzo",
+      "stack_y": {
+        "IL": [
+          0.65,
+          0.72
+        ],
+        "FE": [
+          0.72,
+          1.48
+        ],
+        "gate": [
+          1.48,
+          1.82
+        ]
+      },
+      "dipole_nodes": [
+        "Dipole_r0c0",
+        "Dipole_r0c1",
+        "Dipole_r0c2",
+        "Dipole_r0c3",
+        "Dipole_r0c4",
+        "Dipole_r1c0",
+        "Dipole_r1c1",
+        "Dipole_r1c2",
+        "Dipole_r1c3",
+        "Dipole_r1c4",
+        "Dipole_r2c0",
+        "Dipole_r2c1",
+        "Dipole_r2c2",
+        "Dipole_r2c3",
+        "Dipole_r2c4",
+        "Dipole_r3c0",
+        "Dipole_r3c1",
+        "Dipole_r3c2",
+        "Dipole_r3c3",
+        "Dipole_r3c4",
+        "Dipole_r4c0",
+        "Dipole_r4c1",
+        "Dipole_r4c2",
+        "Dipole_r4c3",
+        "Dipole_r4c4"
+      ],
+      "dipole_positions": {
+        "Dipole_r0c0": [
+          -0.5,
+          1.1,
+          -0.92
+        ],
+        "Dipole_r0c1": [
+          -0.25,
+          1.1,
+          -0.92
+        ],
+        "Dipole_r0c2": [
+          0.0,
+          1.1,
+          -0.92
+        ],
+        "Dipole_r0c3": [
+          0.25,
+          1.1,
+          -0.92
+        ],
+        "Dipole_r0c4": [
+          0.5,
+          1.1,
+          -0.92
+        ],
+        "Dipole_r1c0": [
+          -0.5,
+          1.1,
+          -0.46
+        ],
+        "Dipole_r1c1": [
+          -0.25,
+          1.1,
+          -0.46
+        ],
+        "Dipole_r1c2": [
+          0.0,
+          1.1,
+          -0.46
+        ],
+        "Dipole_r1c3": [
+          0.25,
+          1.1,
+          -0.46
+        ],
+        "Dipole_r1c4": [
+          0.5,
+          1.1,
+          -0.46
+        ],
+        "Dipole_r2c0": [
+          -0.5,
+          1.1,
+          0.0
+        ],
+        "Dipole_r2c1": [
+          -0.25,
+          1.1,
+          0.0
+        ],
+        "Dipole_r2c2": [
+          0.0,
+          1.1,
+          0.0
+        ],
+        "Dipole_r2c3": [
+          0.25,
+          1.1,
+          0.0
+        ],
+        "Dipole_r2c4": [
+          0.5,
+          1.1,
+          0.0
+        ],
+        "Dipole_r3c0": [
+          -0.5,
+          1.1,
+          0.4600000000000001
+        ],
+        "Dipole_r3c1": [
+          -0.25,
+          1.1,
+          0.4600000000000001
+        ],
+        "Dipole_r3c2": [
+          0.0,
+          1.1,
+          0.4600000000000001
+        ],
+        "Dipole_r3c3": [
+          0.25,
+          1.1,
+          0.4600000000000001
+        ],
+        "Dipole_r3c4": [
+          0.5,
+          1.1,
+          0.4600000000000001
+        ],
+        "Dipole_r4c0": [
+          -0.5,
+          1.1,
+          0.92
+        ],
+        "Dipole_r4c1": [
+          -0.25,
+          1.1,
+          0.92
+        ],
+        "Dipole_r4c2": [
+          0.0,
+          1.1,
+          0.92
+        ],
+        "Dipole_r4c3": [
+          0.25,
+          1.1,
+          0.92
+        ],
+        "Dipole_r4c4": [
+          0.5,
+          1.1,
+          0.92
+        ]
+      },
+      "dipole_rule": "node r,c <- physics cycle.cells[frame][r*5+c] in [-1,1]: rotate about Z by pi*(1-p)/2",
+      "inversion_node": "Inversion_Channel",
+      "inversion_rule": "scale/alpha ~ Qinv; use iv.Id or cycle.Id (log scale)"
+    },
+    "aos_tft": {
+      "files": {
+        "base": "aos-fet.glb"
+      },
+      "physics_key": "aos_tft",
+      "accumulation_node": "Accumulation_Layer",
+      "accumulation_rule": "alpha ~ log10(transfer.sheet_cm2); profile n(y) in profiles.n_cm3",
+      "electron_lane_anchors": [
+        "Anchor_Electron_Lane_0",
+        "Anchor_Electron_Lane_1",
+        "Anchor_Electron_Lane_2",
+        "Anchor_Electron_Lane_3",
+        "Anchor_Electron_Lane_4"
+      ]
+    }
+  }
+}
