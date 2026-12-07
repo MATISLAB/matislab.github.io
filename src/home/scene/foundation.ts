@@ -346,6 +346,9 @@ export async function mountSceneFoundation(opts: {
     const showAct2 = Boolean(r3 && r3.top > vh * 0.5);
     const showAct3 = Boolean(r3 && r3.top <= vh * 0.5 && r4 && r4.top > vh * 0.5);
     const showAct4 = Boolean(r4 && r4.top <= vh * 0.5 && r4.bottom > vh * 0.35);
+    if (scaleEl) {
+      (scaleEl as HTMLElement).style.visibility = r4 && r4.bottom <= vh * 0.35 ? 'hidden' : 'visible';
+    }
 
     handoffLine.visible = Boolean(r2 && r2.top > vh * 0.15);
     if (act2) act2.group.visible = showAct2;

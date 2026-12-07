@@ -8,14 +8,14 @@ import ThemeToggle from './ThemeToggle.astro';
       <p class="telemetry">
         MATIS Laboratory · Dept. of Electrical Engineering · IIT Madras
       </p>
-      <p class="footer-license">
-        Compact model code licensed under MIT. Device datasets are documented per model.
+      <p class="telemetry maintainer-line">
+        Maintained by&nbsp;<span class="sys-1-display maintainer-names">Avinash &amp; Arsalan</span>
       </p>
     </div>
 
     <div class="footer-controls">
       <a
-        href="https://github.com/walislab"
+        href="https://github.com/MATISLAB"
         target="_blank"
         rel="noopener noreferrer"
         class="btn-hairline"
@@ -26,14 +26,6 @@ import ThemeToggle from './ThemeToggle.astro';
     </div>
   </div>
 </footer>
-
-<script>
-  document.querySelectorAll('[data-replay-intro]').forEach((el) => {
-    el.addEventListener('click', () => {
-      sessionStorage.removeItem('matis-intro-seen');
-    });
-  });
-</script>
 
 <style>
   .site-footer {
@@ -54,10 +46,10 @@ import ThemeToggle from './ThemeToggle.astro';
     margin: 0 0 0.4rem 0;
   }
 
-  .footer-license {
-    font-family: var(--font-mono);
-    font-size: 12px;
+  .maintainer-names {
+    font-size: 0.95rem;
     color: var(--mute);
+    margin-left: 0.25rem;
   }
 
   .footer-controls {

@@ -131,7 +131,7 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
           </div>
           <Scope />
           <div class="panel-actions">
-            <a href="/models/hfox-rram-ref" class="btn-hairline" data-act2-link>Open compact model →</a>
+            <a href="/models/stanford-reram" class="btn-hairline" data-act2-link>Open compact model →</a>
           </div>
         </div>
       </div>
@@ -205,18 +205,18 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
       </a>
       <a href="/research" class="dir-card rule-box">
         <h3>Research</h3>
-        <p>Materials &amp; devices, neuromorphic circuits, and multi-scale TCAD-to-circuit modeling.</p>
+        <p>Materials &amp; devices, neuromorphic circuits, and multi-scale Ginestra-to-circuit modeling.</p>
       </a>
       <a href="/publications" class="dir-card rule-box">
         <h3>Publications</h3>
-        <p>Journal papers, conference proceedings, and BibTeX records from the group.</p>
+        <p>2026 journal articles and conference proceedings from MATIS Lab.</p>
       </a>
       <a href="/equipment" class="dir-card rule-box">
         <h3>Equipment &amp; cleanroom</h3>
         <p>Cascade 4-Probe Station, Moorfield nanoPVD-S10A sputterer, and MiniLab 060 e-beam evaporator.</p>
       </a>
       <a
-        href="https://github.com/walislab/fab-recipes"
+        href="https://github.com/MATISLAB/fab-recipes"
         target="_blank"
         rel="noopener noreferrer"
         class="dir-card rule-box"
@@ -315,7 +315,7 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
     const linkEl = document.querySelector('[data-act2-link]') as HTMLAnchorElement | null;
     if (tagEl) tagEl.textContent = `Fig. 1${String.fromCharCode(97 + index)}. ${dev.stack.join(' / ')} (${dev.family}).`;
     if (titleEl) titleEl.textContent = dev.name;
-    if (linkEl) linkEl.href = dev.id === 'hfox-rram' ? '/models/hfox-rram-ref' : '/models';
+    if (linkEl) linkEl.href = dev.id === 'hfox-rram' ? '/models/stanford-reram' : '/models';
 
     document.querySelectorAll('[data-ch-btn]').forEach((b) => {
       b.classList.toggle('active', Number((b as HTMLElement).dataset.chBtn) === index);

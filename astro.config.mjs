@@ -6,7 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://walislab.github.io',
+  site: 'https://matislab.github.io',
   output: 'static',
   integrations: [mdx()],
   markdown: {

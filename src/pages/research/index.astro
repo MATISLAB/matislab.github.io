@@ -3,32 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
 const monographs = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
-
-const pillars = [
-  {
-    id: 'materials-and-devices',
-    code: 'PILLAR 01',
-    title: 'Materials and Devices',
-    topics: '2D materials, high-k dielectrics, AOS for RRAM, ferroelectric memories, AOS transistors',
-  },
-  {
-    id: 'circuits-and-systems',
-    code: 'PILLAR 02',
-    title: 'Circuits and Systems',
-    topics: 'Emerging-device circuits, neural-network simulation, monolithic logic-memory integration',
-  },
-  {
-    id: 'multi-scale-modeling',
-    code: 'PILLAR 03',
-    title: 'Multi-scale modeling',
-    topics: 'Digital twins, AI/ML-based multi-scale modeling',
-  },
-];
 ---
 
 <BaseLayout title="Research — MATIS Lab" description="Research pillars at MATIS Lab, IIT Madras.">
   <section class="container page-head">
-    <p class="telemetry">03 / RESEARCH PILLARS</p>
+    <p class="telemetry">MATIS Lab · IIT Madras</p>
     <h1 class="t-section">Research</h1>
   </section>
 
@@ -36,37 +15,22 @@ const pillars = [
     <aside class="toc">
       <p class="telemetry">Pillars</p>
       <nav aria-label="Research pillars">
-        {pillars.map((p) => (
-          <a href={`#${p.id}`} class="toc-link telemetry">{p.code} · {p.title}</a>
+        {monographs.map((m) => (
+          <a href={`#${m.id}`} class="toc-link telemetry">{m.data.title}</a>
         ))}
       </nav>
     </aside>
 
     <div class="pillars">
-      {pillars.map((p) => (
-        <section id={p.id} class="pillar rule-t">
-          <p class="telemetry">{p.code}</p>
-          <h2>{p.title}</h2>
-          <p class="pillar-topics">{p.topics}</p>
+      {monographs.map((m) => (
+        <section id={m.id} class="pillar rule-t">
+          <p class="telemetry">{m.data.code}</p>
+          <h2>
+            <a href={`/research/${m.id}`}>{m.data.title} →</a>
+          </h2>
+          <p class="pillar-topics">{m.data.summary}</p>
         </section>
       ))}
-
-      {monographs.length > 0 && (
-        <section class="pillar rule-t">
-          <p class="telemetry">MONOGRAPHS</p>
-          <ul class="mono-list">
-            {monographs.map((m) => (
-              <li class="rule-b">
-                <a href={`/research/${m.id}`}>
-                  <span class="telemetry">{m.data.code}</span>
-                  <h3>{m.data.title}</h3>
-                  <p>{m.data.summary}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   </section>
 </BaseLayout>

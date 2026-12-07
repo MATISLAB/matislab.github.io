@@ -1,0 +1,227 @@
+---
+modelId: "MATIS-RRAM-02"
+title: "Physics-Based Stanford-PKU HfOx RRAM"
+deviceType: "TiN / HfOx / Pt Bipolar RRAM"
+deviceClass: "Filamentary RRAM"
+simulator: ["Verilog-A", "NGSPICE", "Keysight ADS"]
+version: "1.0.0"
+license: "MIT"
+repoUrl: "https://github.com/MATISLAB"
+source: "https://github.com/MATISLAB"
+researchArea: "Materials and Devices"
+summary: "Self-consistent electro-thermal Verilog-A compact model for bipolar filamentary HfOx RRAM featuring tunneling conduction, field-enhanced oxygen vacancy drift, filament series resistance, compliance current clamping, and local Joule self-heating."
+featured: true
+ivPreset:
+  vSweep: 1.8
+  rRatio: 100
+  vSet: 1.0
+  vReset: -0.9
+  label: "Stanford-PKU HfOx RRAM"
+parameters:
+  - symbol: "g0"
+    name: "Tunneling characteristic gap length"
+    defaultValue: "0.2e-9"
+    units: "m"
+  - symbol: "V0"
+    name: "Characteristic tunneling voltage"
+    defaultValue: "0.5"
+    units: "V"
+  - symbol: "I0"
+    name: "Tunneling current pre-exponential factor"
+    defaultValue: "0.65e-4"
+    units: "A"
+  - symbol: "ve0"
+    name: "Vacancy migration attempt velocity"
+    defaultValue: "5e6"
+    units: "m/s"
+  - symbol: "Eam"
+    name: "Oxygen vacancy migration barrier"
+    defaultValue: "0.9"
+    units: "eV"
+  - symbol: "a"
+    name: "Effective hopping distance"
+    defaultValue: "0.3e-10"
+    units: "m"
+  - symbol: "gamma0"
+    name: "Field enhancement factor"
+    defaultValue: "22.5"
+    units: "1"
+  - symbol: "b"
+    name: "SET field enhancement exponent"
+    defaultValue: "1.0"
+    units: "1"
+  - symbol: "c"
+    name: "RESET field enhancement exponent"
+    defaultValue: "1.0"
+    units: "1"
+  - symbol: "L"
+    name: "Oxide switching layer thickness"
+    defaultValue: "10e-9"
+    units: "m"
+  - symbol: "gmin"
+    name: "Minimum tunneling gap (LRS)"
+    defaultValue: "5e-10"
+    units: "m"
+  - symbol: "gmax"
+    name: "Maximum tunneling gap (HRS)"
+    defaultValue: "3.3e-9"
+    units: "m"
+  - symbol: "gini"
+    name: "Initial tunneling gap"
+    defaultValue: "3.3e-9"
+    units: "m"
+  - symbol: "r_cf"
+    name: "Conductive filament radius"
+    defaultValue: "8e-9"
+    units: "m"
+  - symbol: "rho"
+    name: "Conductive filament resistivity"
+    defaultValue: "2.8e-3"
+    units: "Ohm*m"
+  - symbol: "Rth"
+    name: "Effective thermal resistance"
+    defaultValue: "3e6"
+    units: "K/W"
+  - symbol: "Tamb"
+    name: "Ambient temperature"
+    defaultValue: "300.0"
+    units: "K"
+  - symbol: "CC"
+    name: "Compliance current clamp"
+    defaultValue: "10e-5"
+    units: "A"
+codeSnippets:
+  - language: "veriloga"
+    label: "Verilog-A"
+    filename: "reram.va"
+    code: |
+      `include "constants.vams"
+      `include "disciplines.vams"
+
+      module reram(TE, BE, G, T);
+        inout TE, BE, G, T;
+        electrical TE, BE, G, T;
+        electrical n1;
+
+        parameter real k      = 1.38064852e-23;
+        parameter real q      = 1.60217662e-19;
+        parameter real g0     = 0.2e-9;
+        parameter real V0     = 0.5;
+        parameter real I0     = 0.65e-4;
+        parameter real ve0    = 5e6;
+        parameter real Eam    = 0.9;
+        parameter real a      = 0.3e-10;
+        parameter real gamma0 = 22.5;
+        parameter real b      = 1.0;
+        parameter real c      = 1.0;
+        parameter real L      = 10e-9;
+        parameter real gmax   = 3.3e-9;
+        parameter real gmin   = 5e-10;
+        parameter real gini   = 3.3e-9;
+        parameter real r_cf   = 8e-9;
+        parameter real rho    = 2.8e-3;
+        parameter real Rth    = 3e6;
+        parameter real Tamb   = 300.0;
+        parameter real CC     = 10e-5;
+
+        real gap, Vgap, Ig, Rcf, area, Tloc, gamma, dgap_dt;
+
+        analog begin
+          @(initial_step) begin
+            gap = gini;
+          end
+
+          area = `M_PI * r_cf * r_cf;
+          Rcf  = rho * (L - gap) / area;
+          V(TE, n1) <+ I(TE, n1) * Rcf;
+
+          Vgap = V(n1, BE);
+          Tloc = Tamb + abs(V(TE, BE) * I(TE, BE)) * Rth;
+          V(T) <+ Tloc;
+
+          Ig = I0 * exp(-gap / g0) * sinh(Vgap / V0);
+          if (Ig > CC) Ig = CC;
+          if (Ig < -CC) Ig = -CC;
+          I(n1, BE) <+ Ig;
+
+          if (Vgap >= 0)
+            gamma = gamma0 - b * pow(gap / 1e-9, 3);
+          else
+            gamma = gamma0 - c * pow(gap / 1e-9, 3);
+
+          dgap_dt = -ve0 * exp(-q * Eam / (k * Tloc)) * sinh(gamma * a * q * Vgap / (L * k * Tloc));
+          gap = idt(dgap_dt, gini);
+          if (gap < gmin) gap = gmin;
+          if (gap > gmax) gap = gmax;
+
+          V(G) <+ gap;
+        end
+      endmodule
+  - language: "spice"
+    label: "ngspice (OSDI)"
+    filename: "reram_tb.cir"
+    code: |
+      * Stanford-PKU HfOx RRAM Quasi-Static Bipolar Sweep
+      .control
+        pre_osdi reram.osdi
+      .endc
+
+      .model RRAM_DEV reram (
+      +  g0=0.2e-9 V0=0.5 I0=0.65e-4 ve0=5e6 Eam=0.9
+      +  a=0.3e-10 gamma0=22.5 L=10e-9 gmin=5e-10 gmax=3.3e-9
+      +  gini=3.3e-9 r_cf=8e-9 rho=2.8e-3 Rth=3e6 Tamb=300 CC=100u
+      +)
+
+      Vte te 0 PWL(0 0 1m 1.8 2m 0 3m -1.8 4m 0)
+      Vbe be 0 0
+      N1 te be gap_node temp_node RRAM_DEV
+
+      .tran 1u 4m
+      .print tran v(te) i(Vte) v(gap_node) v(temp_node)
+      .end
+bibtex: |
+  @article{matis_stanford_reram_2026,
+    title   = {Physics-Based Stanford-PKU HfOx RRAM Verilog-A Compact Model},
+    author  = {{MATIS Lab, IIT Madras}},
+    journal = {MATIS Model Library},
+    year    = {2026},
+    url     = {https://matislab.github.io/models/stanford-reram}
+  }
+---
+
+## Physical Formulation
+
+The `reram` compact model (`module reram(TE, BE, G, T)`) captures bipolar resistive switching in $\text{HfO}_x$-based conductive-filament RRAM using four terminals: Top Electrode (`TE`), Bottom Electrode (`BE`), internal tunneling gap monitor (`G`), and local filament temperature (`T`).
+
+### 1. Conduction & Filament Series Resistance
+
+Total device current partitions between an ohmic conductive filament resistance $R_{\text{cf}}$ in series with a nonlinear tunneling gap $g$:
+
+$$
+R_{\text{cf}} = \rho\,\frac{L - g}{\pi r_{\text{cf}}^2}
+$$
+
+$$
+I_g = \operatorname{clamp}\!\left(I_0 \exp\!\left(-\frac{g}{g_0}\right)\sinh\!\left(\frac{V_{\text{gap}}}{V_0}\right),\; -I_{\text{CC}},\; +I_{\text{CC}}\right)
+$$
+
+where $V_{\text{gap}} = V_{n1} - V_{\text{BE}}$ is the voltage dropped across the oxide tunneling gap and $I_{\text{CC}}$ enforces external compliance current limiting.
+
+### 2. Gap Evolution & Joule Self-Heating
+
+The tunneling gap $g \in [g_{\min}, g_{\max}]$ evolves under field-accelerated oxygen-vacancy migration driven by local filament temperature $T_{\text{loc}}$:
+
+$$
+\frac{dg}{dt} = -v_{e0}\exp\!\left(-\frac{q E_{\text{am}}}{k T_{\text{loc}}}\right)\sinh\!\left(\frac{\gamma\, a\, q\, V_{\text{gap}}}{L\, k\, T_{\text{loc}}}\right)
+$$
+
+$$
+T_{\text{loc}} = T_{\text{amb}} + |V_{TE,BE} * I_{TE,BE}|\, R_{\text{th}}
+$$
+
+where the polarity-dependent local field-enhancement factor $\gamma$ accounts for non-uniform electric-field concentration around the filament tip during SET and RESET transitions.
+
+## Simulation Notes
+
+- Compile `reram.va` with **OpenVAF** (`openvaf reram.va -o reram.osdi`) for **ngspice** or load directly in **Spectre / Keysight ADS**.
+- Monitor nodes `G` (in meters) and `T` (in Kelvin) during transient sweeps to inspect gap modulation and thermal runaway margins.

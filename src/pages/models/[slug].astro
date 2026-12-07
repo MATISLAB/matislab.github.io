@@ -62,28 +62,7 @@ const d = entry.data;
     </section>
 
     <section class="ds-section rule-b">
-      <h2 class="telemetry">02 / Interactive I–V Playground</h2>
-      <div class="playground rule-box" data-iv-playground data-preset={JSON.stringify(d.ivPreset)}>
-        <div class="pg-controls">
-          <label class="pg-slider">
-            <span class="telemetry">V_sweep (V): <strong class="t-mono num" data-val-vsweep>{d.ivPreset.vSweep}</strong></span>
-            <input type="range" min="0.5" max="5" step="0.1" value={d.ivPreset.vSweep} data-input-vsweep />
-          </label>
-          <label class="pg-slider">
-            <span class="telemetry">R_off / R_on: <strong class="t-mono num" data-val-rratio>{d.ivPreset.rRatio}</strong></span>
-            <input type="range" min="2" max="200" step="1" value={d.ivPreset.rRatio} data-input-rratio />
-          </label>
-          <label class="pg-slider">
-            <span class="telemetry">V_set (V): <strong class="t-mono num" data-val-vset>{d.ivPreset.vSet}</strong></span>
-            <input type="range" min="0.2" max="3" step="0.05" value={d.ivPreset.vSet} data-input-vset />
-          </label>
-        </div>
-        <canvas class="pg-canvas" width="640" height="300" aria-label="Interactive I-V curve plot"></canvas>
-      </div>
-    </section>
-
-    <section class="ds-section rule-b">
-      <h2 class="telemetry">03 / Parameters</h2>
+      <h2 class="telemetry">02 / Parameters</h2>
       <div class="table-wrap">
         <table class="param-table">
           <thead>
@@ -109,7 +88,7 @@ const d = entry.data;
     </section>
 
     <section class="ds-section rule-b">
-      <h2 class="telemetry">04 / Implementation Snippets</h2>
+      <h2 class="telemetry">03 / Implementation Snippets</h2>
       <div class="code-tabs" data-code-tabs>
         <div class="tab-bar">
           {d.codeSnippets.map((snip, idx) => (
@@ -132,15 +111,6 @@ const d = entry.data;
           </div>
         ))}
       </div>
-    </section>
-
-    <section class="ds-section">
-      <div class="bib-head">
-        <h2 class="telemetry">05 / Citation (BibTeX)</h2>
-        <button type="button" class="btn-hairline" data-copy-text={d.bibtex}>Copy BibTeX</button>
-      </div>
-      <pre class="rule-box bib-pre t-mono">{d.bibtex}</pre>
-      <p class="telemetry">Source provenance: {d.source}</p>
     </section>
   </article>
 </BaseLayout>
@@ -174,78 +144,6 @@ const d = entry.data;
       }, 1400);
     });
   });
-
-  // Minimal 3-slider I-V playground
-  document.querySelectorAll('[data-iv-playground]').forEach((pg) => {
-    const canvas = pg.querySelector('canvas') as HTMLCanvasElement;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const inSweep = pg.querySelector('[data-input-vsweep]') as HTMLInputElement;
-    const inRatio = pg.querySelector('[data-input-rratio]') as HTMLInputElement;
-    const inSet = pg.querySelector('[data-input-vset]') as HTMLInputElement;
-    const outSweep = pg.querySelector('[data-val-vsweep]')!;
-    const outRatio = pg.querySelector('[data-val-rratio]')!;
-    const outSet = pg.querySelector('[data-val-vset]')!;
-
-    function draw() {
-      const vSweep = parseFloat(inSweep.value);
-      const rRatio = parseFloat(inRatio.value);
-      const vSet = parseFloat(inSet.value);
-      outSweep.textContent = vSweep.toFixed(1);
-      outRatio.textContent = String(rRatio);
-      outSet.textContent = vSet.toFixed(2);
-
-      const cs = getComputedStyle(document.documentElement);
-      const paper = cs.getPropertyValue('--surface').trim();
-      const major = cs.getPropertyValue('--major').trim();
-      const acc = cs.getPropertyValue('--acc').trim();
-      const mute = cs.getPropertyValue('--mute').trim();
-
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx!.fillStyle = paper;
-      ctx!.fillRect(0, 0, w, h);
-
-      ctx!.strokeStyle = major;
-      ctx!.lineWidth = 1;
-      ctx!.beginPath();
-      ctx!.moveTo(0, h / 2);
-      ctx!.lineTo(w, h / 2);
-      ctx!.moveTo(w / 2, 0);
-      ctx!.lineTo(w / 2, h);
-      ctx!.stroke();
-
-      ctx!.strokeStyle = acc;
-      ctx!.lineWidth = 2;
-      ctx!.beginPath();
-      const steps = 160;
-      const rOn = 1000;
-      const rOff = rOn * rRatio;
-      const iMax = vSweep / rOn;
-
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const v = t < 0.5 ? -vSweep + t * 2 * 2 * vSweep : vSweep - (t - 0.5) * 2 * 2 * vSweep;
-        const state = v > vSet ? 1 : v < -vSet * 0.8 ? 0 : t < 0.5 ? 0.1 : 0.9;
-        const r = rOff - state * (rOff - rOn);
-        const cur = v / r;
-        const x = ((v / vSweep) * 0.42 + 0.5) * w;
-        const y = (0.5 - (cur / iMax) * 0.42) * h;
-        if (i === 0) ctx!.moveTo(x, y);
-        else ctx!.lineTo(x, y);
-      }
-      ctx!.stroke();
-
-      ctx!.fillStyle = mute;
-      ctx!.font = '11px monospace';
-      ctx!.fillText(`V: ±${vSweep.toFixed(1)} V`, 12, 20);
-    }
-
-    [inSweep, inRatio, inSet].forEach((el) => el.addEventListener('input', draw));
-    window.addEventListener('matis:theme-change', draw);
-    draw();
-  });
 </script>
 
 <style>
@@ -271,23 +169,6 @@ const d = entry.data;
   }
   .ds-section {
     padding-block: 2rem;
-  }
-  .pg-controls {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1rem;
-    padding: 1rem;
-  }
-  .pg-slider {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .pg-canvas {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-top: 1px solid var(--major);
   }
   .param-table {
     width: 100%;

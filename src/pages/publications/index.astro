@@ -1,52 +1,154 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import pubData from '../../../public/data/publications.json';
 
-const enabled = import.meta.env.PUBLIC_ENABLE_PUBLICATIONS === 'true';
-const pubs = enabled ? (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year) : [];
+interface PubEntry {
+  title: string;
+  authors: string;
+  venue: string;
+  year: number | null;
+  citations: number;
+  url: string;
+}
+
+const pubs = (pubData.publications as PubEntry[])
+  .filter((p) => p.year === 2026)
+  .sort((a, b) => b.citations - a.citations);
 ---
 
-<BaseLayout title="Publications — MATIS Lab" description="MATIS Laboratory publications.">
+<BaseLayout
+  title="Publications — MATIS Lab"
+  description="2026 journal papers and conference proceedings from MATIS Lab (IIT Madras)."
+>
   <section class="container page-head">
-    <p class="telemetry">04 / PUBLICATIONS</p>
-    <h1 class="t-section">Publications</h1>
+    <div class="pub-header-row">
+      <div>
+        <p class="telemetry">Bhaswar Chakrabarti · IIT Madras · 2026</p>
+        <h1 class="t-section">Publications</h1>
+      </div>
+      <a
+        href={pubData.profile_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-hairline"
+      >
+        Google Scholar Profile ↗
+      </a>
+    </div>
+
+    <div class="pub-controls">
+      <input
+        type="search"
+        class="pub-search"
+        placeholder="Filter 2026 papers by title, author, or venue..."
+        aria-label="Filter publications"
+        data-pub-search
+      />
+    </div>
   </section>
 
   <section class="container">
-    {!enabled || pubs.length === 0 ? (
-      <div class="rule-box empty-state">
-        <p class="telemetry">FEATURE FLAG · PUBLICATIONS HIDDEN</p>
-        <p>
-          Publications are hidden until verified entries are supplied by the laboratory.
-        </p>
-      </div>
-    ) : (
-      <ul class="pub-list">
-        {pubs.map((p) => (
-          <li class="rule-t pub-item">
-            <span class="telemetry">{p.data.year} · {p.data.type}</span>
-            <h2>{p.data.title}</h2>
-            <p class="t-mono">{p.data.authors.join(', ')}</p>
-            <p class="telemetry">{p.data.venue}</p>
-          </li>
-        ))}
-      </ul>
-    )}
+    <ul class="pub-list" data-pub-list>
+      {pubs.map((p) => (
+        <li
+          class="rule-t pub-item"
+          data-haystack={`${p.title} ${p.authors} ${p.venue}`.toLowerCase()}
+        >
+          <div class="pub-meta telemetry">
+            <span class="pub-year-tag num">{p.year}</span>
+            {p.citations > 0 && <span class="num">Cited by {p.citations}</span>}
+          </div>
+          <h2 class="pub-title">
+            <a href={p.url} target="_blank" rel="noopener noreferrer">
+              {p.title} <span aria-hidden="true">↗</span>
+            </a>
+          </h2>
+          {p.authors && <p class="pub-authors">{p.authors}</p>}
+          {p.venue && <p class="telemetry pub-venue">{p.venue}</p>}
+        </li>
+      ))}
+    </ul>
   </section>
 </BaseLayout>
 
+<script>
+  const searchEl = document.querySelector('[data-pub-search]') as HTMLInputElement | null;
+  const items = Array.from(document.querySelectorAll('[data-pub-list] > li')) as HTMLLIElement[];
+
+  function filterPubs() {
+    const q = (searchEl?.value || '').trim().toLowerCase();
+    for (const li of items) {
+      li.hidden = Boolean(q && !(li.dataset.haystack || '').includes(q));
+    }
+  }
+
+  searchEl?.addEventListener('input', filterPubs);
+</script>
+
 <style>
   .page-head {
-    padding-block: 3.5rem 2rem;
+    padding-block: 3rem 1.5rem;
   }
-  .empty-state {
-    padding: 2rem;
+  .pub-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .pub-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .pub-search {
+    flex: 1;
+    min-width: 240px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--major);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
   }
   .pub-list {
     list-style: none;
     padding: 0;
+    margin: 0;
   }
   .pub-item {
-    padding-block: 1.25rem;
+    padding-block: 1.15rem;
+  }
+  .pub-item[hidden] {
+    display: none;
+  }
+  .pub-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 0.3rem;
+  }
+  .pub-year-tag {
+    color: var(--acc);
+    font-weight: 500;
+  }
+  .pub-title {
+    font-size: clamp(18px, 2vw, 21px);
+    font-weight: 400;
+    line-height: 1.3;
+    margin: 0 0 0.3rem 0;
+  }
+  .pub-title a:hover {
+    color: var(--acc);
+  }
+  .pub-authors {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .pub-venue {
+    margin: 0;
+    font-size: 0.85rem;
   }
 </style>

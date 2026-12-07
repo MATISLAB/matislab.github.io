@@ -13,7 +13,6 @@
     <div class="scope-controls">
       <button type="button" class="btn-hairline" data-scope-scale aria-pressed="false">Linear I–V</button>
       <button type="button" class="btn-hairline" data-scope-mode hidden aria-pressed="false">Model</button>
-      <button type="button" class="btn-hairline" data-scope-sem hidden aria-pressed="false">SEM</button>
     </div>
   </div>
 
@@ -44,7 +43,6 @@
     cycles: DeviceCycle[];
     model_cycle?: DeviceCycle;
     state_label?: string;
-    sem_image?: string | null;
     source: string;
   }
 
@@ -57,7 +55,6 @@
       const titleEl = root.querySelector('[data-scope-title]') as HTMLElement;
       const scaleBtn = root.querySelector('[data-scope-scale]') as HTMLButtonElement;
       const modeBtn = root.querySelector('[data-scope-mode]') as HTMLButtonElement;
-      const semBtn = root.querySelector('[data-scope-sem]') as HTMLButtonElement;
       const viEl = root.querySelector('[data-scope-vi]') as HTMLElement;
       const stateEl = root.querySelector('[data-scope-state]') as HTMLElement;
 
@@ -250,7 +247,6 @@
             modeBtn.hidden = true;
             modeBtn.disabled = true;
           }
-          semBtn.hidden = !currentDevice.sem_image;
         }
         draw();
       }) as EventListener);

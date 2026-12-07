@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ORG = process.env.MATIS_GITHUB_ORG || 'walislab';
+const ORG = process.env.MATIS_GITHUB_ORG || 'MATISLAB';
 const TOKEN = process.env.GITHUB_TOKEN;
 const OUT_FILE = path.join(process.cwd(), 'public/data/synced-models.json');
 
@@ -37,7 +37,7 @@ async function main() {
 
   const verified = [];
   for (const repo of repos) {
-    if (repo.archived || repo.name === 'walislab.github.io' || repo.name === 'fab-recipes') continue;
+    if (repo.archived || repo.name === 'matislab.github.io' || repo.name === 'fab-recipes') continue;
     const rawRes = await fetch(
       `https://raw.githubusercontent.com/${ORG}/${repo.name}/${repo.default_branch}/model.yml`
     );

@@ -12,20 +12,19 @@ const { id = 'theme-toggle' } = Astro.props;
   data-theme-toggle
   aria-label="Toggle color theme"
 >
-  <span data-theme-label>Theme: Auto</span>
+  <span data-theme-label>Theme: Dark</span>
 </button>
 
 <script>
   function getEffectiveTheme(): 'light' | 'dark' {
     const attr = document.documentElement.getAttribute('data-theme');
     if (attr === 'light' || attr === 'dark') return attr;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark';
   }
 
   function updateLabels() {
-    const stored = localStorage.getItem('matis-theme');
     const eff = getEffectiveTheme();
-    const label = stored ? `${stored.toUpperCase()}` : `AUTO (${eff.toUpperCase()})`;
+    const label = eff === 'dark' ? 'Dark' : 'Light';
     document.querySelectorAll('[data-theme-label]').forEach((el) => {
       el.textContent = `Theme: ${label}`;
     });

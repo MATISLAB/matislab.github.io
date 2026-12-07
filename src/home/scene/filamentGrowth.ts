@@ -217,7 +217,7 @@ export function createFilamentController(
     const curCol = baseColor.clone().lerp(flashColor, setT * 0.75);
     mainMat.color.copy(curCol);
     mainMat.emissive.copy(curCol);
-    mainMat.emissiveIntensity = 0.75 + setT * 0.9 + Math.sin(time * 6) * 0.08 * growT;
+    mainMat.emissiveIntensity = 0.75 + setT * 0.9;
 
     ionMat.color.copy(curCol);
     ionMat.emissive.copy(curCol);
@@ -245,8 +245,7 @@ export function createFilamentController(
           dummy.scale.setScalar(0);
         } else {
           mainCurve.getPoint(s.t, tmpPos);
-          const wobble = 0.012 * Math.sin(time * 4 + s.phase);
-          dummy.position.set(tmpPos.x + wobble, tmpPos.y, tmpPos.z - wobble);
+          dummy.position.copy(tmpPos);
           dummy.scale.setScalar(s.scale * (0.85 + 0.35 * setT));
         }
         dummy.updateMatrix();
@@ -254,14 +253,7 @@ export function createFilamentController(
       }
       ionInst.instanceMatrix.needsUpdate = true;
 
-      // Tip spark at the leading edge while growing
-      if (growT > 0.02 && growT < 0.99) {
-        mainCurve.getPoint(growT, tipMesh.position);
-        tipMesh.scale.setScalar(0.85 + 0.25 * Math.sin(time * 18));
-        tipMesh.visible = true;
-      } else {
-        tipMesh.visible = false;
-      }
+      tipMesh.visible = false;
     } else {
       // Diffusive mode: Ag+ nanoparticles migrate from scattered positions into a bridging chain
       for (let i = 0; i < ionCount; i++) {

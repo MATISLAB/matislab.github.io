@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import MiniIVSparkline from '../../components/MiniIVSparkline.astro';
 import { getCollection } from 'astro:content';
 
 const models = await getCollection('models');
@@ -51,7 +50,6 @@ const simulators = [...new Set(models.flatMap((m) => m.data.simulator))];
               <tr class="rule-b">
                 <th class="telemetry">ID</th>
                 <th class="telemetry">Model</th>
-                <th class="telemetry">I–V</th>
                 <th class="telemetry">Family</th>
                 <th class="telemetry">Simulators</th>
                 <th class="telemetry">Version</th>
@@ -69,14 +67,6 @@ const simulators = [...new Set(models.flatMap((m) => m.data.simulator))];
                   <td>
                     <a href={`/models/${m.id}`} class="model-link">{m.data.title}</a>
                     <div class="telemetry">{m.data.deviceType}</div>
-                  </td>
-                  <td>
-                    <MiniIVSparkline
-                      vSweep={m.data.ivPreset.vSweep}
-                      rRatio={m.data.ivPreset.rRatio}
-                      vSet={m.data.ivPreset.vSet}
-                      vReset={m.data.ivPreset.vReset}
-                    />
                   </td>
                   <td class="t-mono">{m.data.deviceClass}</td>
                   <td class="t-mono">{m.data.simulator.join(' · ')}</td>

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ResearchDiagram from '../../components/ResearchDiagram.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -28,7 +27,6 @@ const d = entry.data;
     <div class="prose-body">
       <Content />
     </div>
-    <ResearchDiagram diagramType={d.diagramType} caption={d.figureCaption} />
     <footer class="rule-t">
       <p class="telemetry">Source provenance: {d.source}</p>
     </footer>

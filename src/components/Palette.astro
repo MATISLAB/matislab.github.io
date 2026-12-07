@@ -14,6 +14,7 @@ const items = [
   { title: 'Compact Models', url: '/models', group: 'Pages' },
   { title: 'Simulation & EDA Guides', url: '/resources', group: 'Pages' },
   { title: 'Research', url: '/research', group: 'Pages' },
+  { title: 'Publications', url: '/publications', group: 'Pages' },
   { title: 'Equipment & Cleanroom', url: '/equipment', group: 'Pages' },
   ...models.map((m) => ({ title: `${m.data.modelId} — ${m.data.title}`, url: `/models/${m.id}`, group: 'Models' })),
   ...resources.map((r) => ({ title: r.data.title, url: `/resources/${r.id}`, group: 'Guides' })),
