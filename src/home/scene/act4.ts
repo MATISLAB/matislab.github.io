@@ -27,7 +27,7 @@ export async function loadAct4BenchRig(
   const mats: THREE.Material[] = [];
 
   const [probeGltf, sputterGltf, ebeamGltf] = await Promise.all([
-    loader.loadAsync('/models/probe-station-4p.glb'),
+    loader.loadAsync('/models/summit-probe-station.glb'),
     loader.loadAsync('/models/moorfield-nanopvd-sputter.glb'),
     loader.loadAsync('/models/moorfield-ebeam.glb'),
   ]);
@@ -63,6 +63,16 @@ export async function loadAct4BenchRig(
     const landingPos = new THREE.Vector3();
     landing.getWorldPosition(landingPos);
     probeRoot.position.set(-landingPos.x, -landingPos.y, -landingPos.z);
+  } else {
+    const box = new THREE.Box3().setFromObject(probeRoot);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const targetHeight = 5.2;
+    const s = size.y > 0 ? targetHeight / size.y : 4.1;
+    probeRoot.scale.setScalar(s);
+    probeRoot.position.set(-center.x * s, -center.y * s + 0.85, -center.z * s);
+    const microChamber = probeRoot.getObjectByName('MicroChamber');
+    if (microChamber) microChamber.position.y -= 0.25;
   }
   group.add(probeRoot);
 

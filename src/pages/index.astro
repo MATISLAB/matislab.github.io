@@ -201,9 +201,9 @@ const orgJsonLd = {
       <div class="sticky-frame container">
         <div class="act-panel act-panel-right">
           <p class="telemetry" data-act4-tag>Fig. 3. Electrical characterization on patterned 200 mm wafers.</p>
-          <h2 class="t-section act2-title sys-1-display" data-act4-title>Cascade MicroChamber 4-Probe Station</h2>
+          <h2 class="t-section act2-title sys-1-display act4-title" data-act4-title>Cascade MicroChamber<br />4-Probe Station</h2>
           <p class="act-copy" data-act4-desc>
-            Quasi-static I–V and pulsed neuromorphic characterization on patterned 200 mm wafers.
+            Quasi-static I–V and pulsed characterization on patterned 200 mm wafers.
           </p>
           <div class="panel-actions act4-nav">
             <button type="button" class="btn-hairline" data-act4-step="-1" aria-label="Previous tool">←</button>
@@ -274,8 +274,8 @@ const orgJsonLd = {
   const ACT4_TOOLS = [
     {
       tag: 'Fig. 3a. Electrical characterization on patterned 200 mm wafers.',
-      title: 'Cascade MicroChamber 4-Probe Station',
-      desc: 'Quasi-static I–V and pulsed neuromorphic characterization on patterned 200 mm wafers.',
+      title: 'Cascade MicroChamber\n4-Probe Station',
+      desc: 'Quasi-static I–V and pulsed characterization on patterned 200 mm wafers.',
     },
     {
       tag: 'Fig. 3b. RF/DC magnetron sputtering chamber.',
@@ -284,7 +284,7 @@ const orgJsonLd = {
     },
     {
       tag: 'Fig. 3c. Electron-beam metal and oxide evaporation.',
-      title: 'Moorfield MiniLab 060 E-Beam Evaporator',
+      title: 'Moorfield MiniLab 060\nE-Beam Evaporator',
       desc: 'High-purity electron-beam evaporation for contact pads, active Ag/Cu electrodes, and gates.',
     },
   ];
@@ -897,6 +897,9 @@ const orgJsonLd = {
   }
   .pi-link:hover {
     text-decoration-color: var(--acc);
+  }
+  .act4-title {
+    white-space: pre-line;
   }
   .hero-center {
     padding-block: 1.5rem;
