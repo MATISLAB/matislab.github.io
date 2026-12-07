@@ -147,13 +147,13 @@ const orgJsonLd = {
       </div>
       <div class="sticky-frame container">
         <div class="act-panel">
-          <p class="telemetry" data-act2-tag>Fig. 1. Bipolar switching in a TiN/HfO₂₋ₓ/Pt cell.</p>
-          <h2 class="t-section act2-title sys-2-display" data-act2-title>HfO₂₋ₓ Filamentary RRAM</h2>
+          <p class="telemetry" data-act2-tag>Fig. 1. Bipolar switching in a TiN/HfO₂/Pt cell.</p>
+          <h2 class="t-section act2-title sys-2-display" data-act2-title>HfO₂ Filamentary RRAM</h2>
           <div class="ch-tabs" role="group" aria-label="Act II device chapters">
-            <button type="button" class="btn-hairline ch-btn active" data-ch-btn="0">HfO₂₋ₓ RRAM</button>
+            <button type="button" class="btn-hairline ch-btn active" data-ch-btn="0">HfO₂ RRAM</button>
             <button type="button" class="btn-hairline ch-btn" data-ch-btn="1">FeFET HZO</button>
             <button type="button" class="btn-hairline ch-btn" data-ch-btn="2">AOS FET</button>
-            <button type="button" class="btn-hairline ch-btn" data-ch-btn="3">SiO₂₋ₓ Volatile</button>
+            <button type="button" class="btn-hairline ch-btn" data-ch-btn="3">SiOₓ Volatile</button>
           </div>
           <Scope />
           <div class="panel-actions">
@@ -223,7 +223,7 @@ const orgJsonLd = {
     <div class="dir-grid">
       <a href="/models" class="dir-card rule-box">
         <h3>Compact models</h3>
-        <p>Verilog-A models for HfO₂₋ₓ RRAM, HZO FeFET, and AOS FETs fitted for ngspice/OSDI and Keysight ADS.</p>
+        <p>Verilog-A models for HfO₂ RRAM, HZO FeFET, and AOS FETs fitted for ngspice/OSDI and Keysight ADS.</p>
       </a>
       <a href="/resources" class="dir-card rule-box">
         <h3>Simulation guides</h3>
@@ -1148,10 +1148,14 @@ const orgJsonLd = {
     }
     .sticky-frame {
       top: 3.25rem;
-      height: calc(100svh - 3.25rem);
+      height: auto;
       display: flex;
-      align-items: flex-end;
+      align-items: flex-start;
       padding-block: 0.4rem;
+    }
+    .act-2 .sticky-frame {
+      height: calc(100svh - 3.25rem);
+      align-items: flex-end;
     }
     .act-panel,
     .act-panel-right {

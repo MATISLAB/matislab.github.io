@@ -58,6 +58,32 @@ export async function loadAct4BenchRig(
   // 1. Cascade 4-Probe Station (x = 0)
   const probeRoot = probeGltf.scene;
   upgradeCellMaterials(probeRoot);
+  probeRoot.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const m = mesh.material as THREE.MeshStandardMaterial;
+    if (m.color) {
+      const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
+      if (lum < 0.08) {
+        // Lift near-black cabinet/frame albedo so edges separate cleanly from #07080A background
+        m.color.setRGB(
+          Math.max(m.color.r, 0.14),
+          Math.max(m.color.g, 0.15),
+          Math.max(m.color.b, 0.18)
+        );
+        m.roughness = Math.min(m.roughness ?? 0.5, 0.42);
+        m.metalness = Math.max(m.metalness ?? 0.3, 0.45);
+      }
+    }
+    if (m.isMeshStandardMaterial) {
+      m.envMapIntensity = Math.max(m.envMapIntensity ?? 0.65, 1.05);
+    }
+  });
+  const probeRim = new THREE.DirectionalLight(0xcbd8f0, 0.95);
+  probeRim.position.set(-4.5, 5.0, -3.5);
+  const probeFill = new THREE.DirectionalLight(0xfff5e8, 0.75);
+  probeFill.position.set(4.0, 3.0, 5.0);
+  group.add(probeRim, probeFill);
   const landing = probeRoot.getObjectByName('Anchor_Crossbar_Landing');
   if (landing) {
     const landingPos = new THREE.Vector3();

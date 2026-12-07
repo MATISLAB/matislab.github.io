@@ -168,7 +168,12 @@
         viEl.textContent = `V = ${allV[idx].toFixed(2)} ${currentDevice.units.V} · I = ${formatCurrent(allI[idx])}`;
         if (primary.state && primary.state[idx] !== undefined && currentDevice.state_label) {
           stateEl.hidden = false;
-          stateEl.textContent = `${currentDevice.state_label}: ${primary.state[idx].toFixed(3)}`;
+          const sVal = primary.state[idx];
+          const formattedState =
+            Math.abs(sVal) >= 1e4 || (sVal !== 0 && Math.abs(sVal) < 1e-2)
+              ? sVal.toExponential(2)
+              : sVal.toFixed(3);
+          stateEl.textContent = `${currentDevice.state_label}: ${formattedState}`;
         } else {
           stateEl.hidden = true;
         }

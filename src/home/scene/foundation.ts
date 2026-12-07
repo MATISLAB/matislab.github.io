@@ -57,11 +57,12 @@ export async function mountSceneFoundation(opts: {
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: tier === 'T3',
+    antialias: true,
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === 'T3' ? 2 : 1.5));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
   let tokens = readThemeTokens();
@@ -78,7 +79,7 @@ export async function mountSceneFoundation(opts: {
   keyLight.position.set(14, 24, 18);
   scene.add(hemi, keyLight);
 
-  let composer: { render: () => void; setSize: (w: number, h: number) => void; dispose: () => void } | null = null;
+  let composer: { render: () => void; setSize: (w: number, h: number) => void; setPixelRatio?: (r: number) => void; dispose: () => void } | null = null;
   if (tier === 'T3') {
     Promise.all([
       import('three/examples/jsm/postprocessing/EffectComposer.js'),
@@ -87,9 +88,17 @@ export async function mountSceneFoundation(opts: {
       import('three/examples/jsm/postprocessing/OutputPass.js'),
     ]).then(([{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }]) => {
       if (disposed) return;
-      const c = new EffectComposer(renderer);
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      const msaaTarget = new THREE.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), {
+        samples: 4,
+        type: THREE.HalfFloatType,
+      });
+      const c = new EffectComposer(renderer, msaaTarget);
+      c.setPixelRatio(dpr);
+      c.setSize(w, h);
       c.addPass(new RenderPass(scene, camera));
-      c.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.14, 0.25, 1.15));
+      c.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.14, 0.25, 1.15));
       c.addPass(new OutputPass());
       composer = c;
     });
@@ -198,6 +207,7 @@ export async function mountSceneFoundation(opts: {
     }
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    composer?.setPixelRatio?.(Math.min(window.devicePixelRatio || 1, 2));
     composer?.setSize(w, h);
   }
   updateSize();
@@ -392,9 +402,10 @@ export async function mountSceneFoundation(opts: {
       desiredLook.lerpVectors(ACT2_STOPS[3].look, ACT3_STOP.look, pullT);
       targetFov = THREE.MathUtils.lerp(ACT2_STOPS[3].fov, ACT3_STOP.fov, pullT);
       if (isPortrait) {
-        desiredCam.x += THREE.MathUtils.lerp(2.6, 5.5, pullT);
-        desiredLook.x += THREE.MathUtils.lerp(1.8, 5.5, pullT);
-        desiredCam.z += THREE.MathUtils.lerp(3.5, 16.0, pullT);
+        desiredCam.x = THREE.MathUtils.lerp(desiredCam.x + 2.6, 38, pullT);
+        desiredLook.x = THREE.MathUtils.lerp(desiredLook.x + 1.8, 38, pullT);
+        desiredLook.y += THREE.MathUtils.lerp(0, 1.8, pullT);
+        desiredCam.z += THREE.MathUtils.lerp(3.5, 22.0, pullT);
       }
       parallaxScale = 0.8 + pullT * 1.6;
       if (scaleEl) scaleEl.textContent = pullT < 0.4 ? 'SCALE · 500 NM' : 'SCALE · 5 µM (21×7 SNN)';
@@ -406,6 +417,7 @@ export async function mountSceneFoundation(opts: {
         const shiftX = res.index === 2 ? -38 : -22;
         desiredCam.x += shiftX;
         desiredLook.x += shiftX;
+        desiredLook.y += 10;
         desiredCam.z += 55;
       }
       parallaxScale = 3.2;
