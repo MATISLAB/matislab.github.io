@@ -32,8 +32,8 @@ export async function loadAct3CrossbarRig(
   const pulseMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(tokens.acc),
     emissive: new THREE.Color(tokens.acc),
-    emissiveIntensity: 1.5,
-    roughness: 0.2,
+    emissiveIntensity: 0.55,
+    roughness: 0.3,
   });
   const pulses = new THREE.InstancedMesh(pulseGeo, pulseMat, SNN_ROWS);
   crossbarGroup.add(pulses);
@@ -49,7 +49,7 @@ export async function loadAct3CrossbarRig(
       for (let r = 0; r < SNN_ROWS; r++) {
         const z = -0.78 + (r / Math.max(1, SNN_ROWS - 1)) * 1.56;
         if (snn.rowSpikes[r] === 1) {
-          const x = -0.95 + ((timeSec * 1.4 + r * 0.14) % 1) * 1.9;
+          const x = -0.95 + ((timeSec * 0.75 + r * 0.14) % 1) * 1.9;
           dummy.makeScale(1, 1, 1);
           dummy.setPosition(x, 0.41, z);
         } else {

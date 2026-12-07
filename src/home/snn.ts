@@ -82,14 +82,14 @@ export class CrossbarSNN {
     this.rowSpikes.fill(0);
     this.colSpikes.fill(0);
 
-    const patternPhase = this.weightedMode && this.tickCount % 3 === 0;
+    const patternPhase = this.weightedMode && this.tickCount % 6 === 0;
     for (let r = 0; r < SNN_ROWS; r++) {
       if (this.burstTicks[r] > 0) {
         this.rowSpikes[r] = 1;
         this.burstTicks[r]--;
       } else if (r >= 1 && r <= 5 && patternPhase) {
         this.rowSpikes[r] = 1;
-      } else if (Math.random() < (this.weightedMode ? 0.04 : 0.16)) {
+      } else if (Math.random() < (this.weightedMode ? 0.01 : 0.035)) {
         this.rowSpikes[r] = 1;
       }
     }

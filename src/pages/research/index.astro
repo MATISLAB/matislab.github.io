@@ -5,10 +5,24 @@ import { getCollection } from 'astro:content';
 const monographs = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Research — MATIS Lab" description="Research pillars at MATIS Lab, IIT Madras.">
+<BaseLayout
+  title="Research | MATIS Lab IIT Madras"
+  description="Materials and devices, neuromorphic circuits and multi-scale Ginestra-to-circuit modeling at IIT Madras."
+>
   <section class="container page-head">
     <p class="telemetry">MATIS Lab · IIT Madras</p>
     <h1 class="t-section">Research</h1>
+    <div class="pi-card rule-box">
+      <p class="telemetry">PRINCIPAL INVESTIGATOR</p>
+      <p class="pi-name">
+        <a href="https://scholar.google.com/citations?user=kyjPyQMAAAAJ" target="_blank" rel="noopener noreferrer">
+          Prof. Bhaswar Chakrabarti ↗
+        </a>
+      </p>
+      <p class="telemetry">
+        Associate Professor · Dept. of Electrical Engineering (Microelectronics &amp; MEMS), IIT Madras · <a href="mailto:bchakrabarti@ee.iitm.ac.in">bchakrabarti@ee.iitm.ac.in</a>
+      </p>
+    </div>
   </section>
 
   <section class="container research-layout">
@@ -38,6 +52,25 @@ const monographs = (await getCollection('research')).sort((a, b) => a.data.order
 <style>
   .page-head {
     padding-block: 3.5rem 2rem;
+  }
+  .pi-card {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .pi-name {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .pi-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pi-name a:hover {
+    color: var(--acc);
   }
   .research-layout {
     display: grid;

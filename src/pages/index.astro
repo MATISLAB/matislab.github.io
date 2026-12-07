@@ -19,9 +19,32 @@ const centeredPts: [number, number][] = [
   [600, 60],
 ];
 const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ');
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ResearchOrganization',
+  name: 'MATIS Lab',
+  alternateName: 'Materials and Advanced Technologies for Integrated Systems',
+  url: 'https://matislab.github.io/',
+  parentOrganization: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Indian Institute of Technology Madras',
+  },
+  employee: {
+    '@type': 'Person',
+    name: 'Bhaswar Chakrabarti',
+    jobTitle: 'Principal Investigator',
+    url: 'https://scholar.google.com/citations?user=kyjPyQMAAAAJ',
+  },
+  sameAs: ['https://github.com/MATISLAB'],
+};
 ---
 
-<BaseLayout title="MATIS Lab — IIT Madras">
+<BaseLayout
+  title="MATIS Lab, IIT Madras: RRAM, FeFET and Oxide Device Models"
+  description="MATIS Lab at IIT Madras, led by Prof. Bhaswar Chakrabarti: open compact models, ngspice and Keysight ADS simulation code, and cleanroom guides for RRAM, FeFET and oxide-semiconductor devices."
+  jsonLd={orgJsonLd}
+>
   <!-- Act 0: Pure Inline HTML/SVG/CSS Loading Buffer (Zero WebGL at first paint, zero flash) -->
   <section id="act-0" class="act0-stage" data-act0 aria-label="Electroforming loading buffer">
     <div class="act0-hud container">
@@ -100,6 +123,9 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
       </div>
       <p class="hero-fullform" data-hero-fullform>
         Materials and Advanced Technologies for Integrated Systems
+      </p>
+      <p class="hero-fullform hero-pi" data-hero-pi>
+        Principal Investigator: <a href="https://scholar.google.com/citations?user=kyjPyQMAAAAJ" target="_blank" rel="noopener noreferrer" class="pi-link">Prof. Bhaswar Chakrabarti</a>
       </p>
     </div>
 
@@ -330,22 +356,39 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
     const act0Svg = document.querySelector('[data-act0-svg]') as SVGSVGElement | null;
     const heroSvg = document.querySelector('[data-hero-svg]') as SVGSVGElement | null;
     const heroFullform = document.querySelector('[data-hero-fullform]') as HTMLElement | null;
+    const heroPi = document.querySelector('[data-hero-pi]') as HTMLElement | null;
 
     function playFullformReveal() {
       if (!heroFullform || heroFullform.dataset.played === '1') return;
       heroFullform.dataset.played = '1';
       const target = 'Materials and Advanced Technologies for Integrated Systems';
+      const piPrefix = ['Principal', 'Investigator:'];
+      const piName = ['Prof.', 'Bhaswar', 'Chakrabarti'];
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         heroFullform.textContent = target;
         heroFullform.classList.add('is-revealed');
+        if (heroPi) {
+          heroPi.classList.add('is-revealed');
+        }
         return;
       }
       const words = target.split(' ');
       heroFullform.innerHTML = words
         .map((w, i) => `<span class="ff-word" style="--wi:${i}">${w}</span>`)
         .join(' ');
+      if (heroPi) {
+        const offset = words.length;
+        const prefixHtml = piPrefix
+          .map((w, i) => `<span class="ff-word" style="--wi:${offset + i}">${w}</span>`)
+          .join(' ');
+        const nameHtml = piName
+          .map((w, i) => `<span class="ff-word" style="--wi:${offset + piPrefix.length + i}">${w}</span>`)
+          .join(' ');
+        heroPi.innerHTML = `${prefixHtml} <a href="https://scholar.google.com/citations?user=kyjPyQMAAAAJ" target="_blank" rel="noopener noreferrer" class="pi-link">${nameHtml}</a>`;
+      }
       requestAnimationFrame(() => {
         heroFullform.classList.add('is-revealed');
+        if (heroPi) heroPi.classList.add('is-revealed');
       });
     }
     const sceneZone = document.querySelector('[data-scene-zone]') as HTMLElement | null;
@@ -846,6 +889,15 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
     gap: 1rem;
     flex-wrap: wrap;
   }
+  .pi-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--major);
+    text-underline-offset: 0.2em;
+  }
+  .pi-link:hover {
+    text-decoration-color: var(--acc);
+  }
   .hero-center {
     padding-block: 1.5rem;
   }
@@ -903,6 +955,9 @@ const filamentPath = centeredPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},
     color: var(--mute);
     margin: 0;
     font-size: 1.15rem;
+  }
+  .hero-pi {
+    margin-top: 0.35rem;
   }
   .hero-fullform :global(.ff-word) {
     display: inline-block;

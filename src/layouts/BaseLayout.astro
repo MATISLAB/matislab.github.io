@@ -4,16 +4,27 @@ import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Palette from '../components/Palette.astro';
+import SEO from '../components/SEO.astro';
 
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
   hideHeader?: boolean;
 }
 
 const {
   title,
-  description = 'Open compact models, ngspice and Keysight ADS simulation code, and cleanroom guides for RRAM, FeFET, and oxide-semiconductor devices at IIT Madras.',
+  description = 'MATIS Lab at IIT Madras, led by Prof. Bhaswar Chakrabarti: open compact models, ngspice and Keysight ADS simulation code, and cleanroom guides for RRAM, FeFET, and oxide-semiconductor devices.',
+  image,
+  imageAlt,
+  type,
+  noindex,
+  jsonLd,
   hideHeader = false,
 } = Astro.props;
 ---
@@ -23,9 +34,15 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,10 +59,6 @@ const {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/redaction-50@5.1.0/index.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.1.0/index.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.1.0/index.min.css" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={Astro.url.href} />
     <meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#07080A" media="(prefers-color-scheme: dark)" />
     <script is:inline>

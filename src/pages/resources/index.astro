@@ -5,7 +5,10 @@ import { getCollection } from 'astro:content';
 const guides = (await getCollection('resources')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Guides & Resources — MATIS Lab" description="Student-facing walkthroughs for ngspice, Verilog-A with OpenVAF/OSDI, and Keysight ADS.">
+<BaseLayout
+  title="Simulation Guides: OpenVAF, OSDI, Keysight ADS | MATIS Lab"
+  description="Step-by-step OpenVAF/OSDI compilation and Keysight ADS transient setup guides from MATIS Lab, IIT Madras."
+>
   <section class="container page-head">
     <p class="telemetry">02 / GUIDES & RESOURCES</p>
     <h1 class="t-section">EDA & Modeling Guides</h1>
