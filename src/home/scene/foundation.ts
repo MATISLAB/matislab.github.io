@@ -404,7 +404,6 @@ export async function mountSceneFoundation(opts: {
       if (isPortrait) {
         desiredCam.x = THREE.MathUtils.lerp(desiredCam.x + 2.6, 38, pullT);
         desiredLook.x = THREE.MathUtils.lerp(desiredLook.x + 1.8, 38, pullT);
-        desiredLook.y += THREE.MathUtils.lerp(0, 1.8, pullT);
         desiredCam.z += THREE.MathUtils.lerp(3.5, 22.0, pullT);
       }
       parallaxScale = 0.8 + pullT * 1.6;
@@ -417,7 +416,6 @@ export async function mountSceneFoundation(opts: {
         const shiftX = res.index === 2 ? -38 : -22;
         desiredCam.x += shiftX;
         desiredLook.x += shiftX;
-        desiredLook.y += 10;
         desiredCam.z += 55;
       }
       parallaxScale = 3.2;
