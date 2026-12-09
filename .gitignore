@@ -1,12 +1,3 @@
-# Keep private cleanroom repository & local archives isolated from public walislab.github.io
-fab-recipes/
-Lab1/
-/models/
-/matis-glb-assets-v2/
-/Aifix/
-/.agents/
-/CONTINUE_SESSION.md
-
 # Astro / Node build outputs
 node_modules/
 dist/
