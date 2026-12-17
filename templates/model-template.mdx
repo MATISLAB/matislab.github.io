@@ -1,0 +1,81 @@
+---
+modelId: "MATIS-MODEL-03"
+title: "Device Compact Model Title (e.g., HZO FeFET)"
+deviceType: "TiN / Hf₀.₅Zr₀.₅O₂ / Si FeFET"
+deviceClass: "Filamentary RRAM" # Options: "Filamentary RRAM" | "Diffusive Memristor" | "2D Material"
+simulator: ["Verilog-A", "NGSPICE", "Keysight ADS"]
+version: "1.0.0"
+license: "MIT"
+repoUrl: "https://github.com/MATISLAB"
+source: "https://github.com/MATISLAB"
+researchArea: "Materials and Devices"
+summary: "One-sentence technical summary of the compact model physics and supported simulators."
+featured: true
+ivPreset:
+  vSweep: 2.0
+  rRatio: 100
+  vSet: 1.0
+  vReset: -1.0
+  label: "Model Label"
+parameters:
+  - symbol: "p1"
+    name: "First physical parameter"
+    defaultValue: "1.0e-9"
+    units: "m"
+  - symbol: "p2"
+    name: "Second physical parameter"
+    defaultValue: "0.5"
+    units: "V"
+codeSnippets:
+  - language: "veriloga"
+    label: "Verilog-A"
+    filename: "device.va"
+    code: |
+      `include "constants.vams"
+      `include "disciplines.vams"
+
+      module device_model(p, n);
+        inout p, n;
+        electrical p, n;
+        parameter real p1 = 1.0e-9;
+        parameter real p2 = 0.5;
+
+        analog begin
+          I(p, n) <+ V(p, n) / 1e3;
+        end
+      endmodule
+  - language: "spice"
+    label: "ngspice (OSDI)"
+    filename: "device_tb.cir"
+    code: |
+      * Device Testbench
+      .control
+        pre_osdi device.osdi
+      .endc
+      .model MY_DEV device_model (p1=1.0e-9 p2=0.5)
+      V1 p 0 DC 0
+      N1 p 0 MY_DEV
+      .dc V1 -2 2 0.05
+      .end
+bibtex: |
+  @article{matis_device_year,
+    title   = {Device Compact Model Title},
+    author  = {{MATIS Lab, IIT Madras}},
+    journal = {MATIS Model Library},
+    year    = {2026},
+    url     = {https://matislab.github.io/models/your-model-slug}
+  }
+---
+
+## Physical Formulation
+
+Describe the terminal definitions and governing equations using KaTeX display math (`$$` on its own lines):
+
+$$
+I(V) = I_0 \sinh\!\left(\frac{V}{V_0}\right)
+$$
+
+## Simulation Notes
+
+- Compile `device.va` with **OpenVAF** (`openvaf device.va -o device.osdi`) for **ngspice**.
+- Verify DC and transient convergence before adding to `src/content/models/`.

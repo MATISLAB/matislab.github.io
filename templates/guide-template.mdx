@@ -1,0 +1,30 @@
+---
+code: "G-03"
+title: "Guide Title (e.g., Parameter Extraction in Keithley 4200A-SCS)"
+category: "Characterization / Simulation"
+updated: "2026-12"
+summary: "Short one-sentence description of what this walkthrough covers."
+order: 3
+source: "https://github.com/MATISLAB"
+---
+
+## Prerequisites
+
+- Tool / simulator version (e.g., OpenVAF 23.5, ngspice 42, or Keysight ADS 2024).
+- Required input files from `model files/`.
+
+## Step 1 — Setup
+
+```bash
+openvaf model.va -o model.osdi
+```
+
+## Step 2 — Run & Verify
+
+```spice
+* Minimal testbench snippet
+.control
+  pre_osdi model.osdi
+  run
+.endc
+```

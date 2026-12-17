@@ -56,7 +56,6 @@ const simulators = [...new Set(models.flatMap((m) => m.data.simulator))];
                 <th class="telemetry">Family</th>
                 <th class="telemetry">Simulators</th>
                 <th class="telemetry">Version</th>
-                <th class="telemetry">License</th>
               </tr>
             </thead>
             <tbody>
@@ -74,7 +73,6 @@ const simulators = [...new Set(models.flatMap((m) => m.data.simulator))];
                   <td class="t-mono">{m.data.deviceClass}</td>
                   <td class="t-mono">{m.data.simulator.join(' · ')}</td>
                   <td class="t-mono num">{m.data.version}</td>
-                  <td class="t-mono">{m.data.license}</td>
                 </tr>
               ))}
             </tbody>
